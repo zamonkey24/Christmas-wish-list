@@ -65,7 +65,7 @@ function cleanItem(raw) {
     title,
     price,
     category: str(raw.category, 60) || 'Everyday Essentials',
-    closenessRequired: ['casual', 'friend', 'close'].includes(raw.closenessRequired) ? raw.closenessRequired : 'casual',
+    closenessRequired: ['casual', 'friend', 'close', 'absurd'].includes(raw.closenessRequired) ? raw.closenessRequired : 'casual',
     priority: str(raw.priority, 40) || 'High Wish ❤️',
     imageUrl: safeUrl(raw.imageUrl, true),
     url: safeUrl(raw.url),

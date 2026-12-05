@@ -291,6 +291,7 @@ export default function AdminWishlist({
                 <option value="casual">Classmate / Distant Relative 🎒</option>
                 <option value="friend">Good Friend / Cousin 🌟</option>
                 <option value="close">Best Friend / Sibling / Parent ❤️</option>
+                <option value="absurd">Parents, or people willing to pay an absurd price 💸</option>
               </select>
             </div>
 

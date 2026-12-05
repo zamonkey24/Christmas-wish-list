@@ -47,8 +47,9 @@ const MAX_FILL_ITEMS = 10;
 const MIN_SOLO_SHARE = 0.6; // a flagship gift should use most of the budget
 const MIN_BUNDLE_SHARE = 0.7;
 
-const TIERS = { casual: ['casual'], friend: ['casual', 'friend'], close: ['casual', 'friend', 'close'] };
-const TIER_STEPS = { casual: ['casual', 'friend', 'close'], friend: ['friend', 'close'], close: ['close'] };
+// 'absurd' (parents, or anyone willing to pay an absurd price) is the only tier that can see 'absurd' items.
+const TIERS = { casual: ['casual'], friend: ['casual', 'friend'], close: ['casual', 'friend', 'close'], absurd: ['casual', 'friend', 'close', 'absurd'] };
+const TIER_STEPS = { casual: ['casual', 'friend', 'close'], friend: ['friend', 'close'], close: ['close'], absurd: ['absurd'] };
 
 const EPS = 1e-9;
 // Equally good picks take turns: `rotation` goes up each time the quiz is taken.

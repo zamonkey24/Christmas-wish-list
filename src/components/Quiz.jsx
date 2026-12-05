@@ -22,8 +22,16 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
   const [strategy, setStrategy] = useState('combo');
 
   const totalSteps = 5;
+  const isAbsurd = relationship === 'absurd';
   const MIN_BUDGET = 15;
-  const MAX_BUDGET = 250;
+  const MAX_BUDGET = isAbsurd ? 3000 : 250;
+  const BUDGET_STEP = isAbsurd ? 25 : 5;
+
+  const chooseRelationship = (id) => {
+    if (id === 'absurd' && relationship !== 'absurd') setBudget(1500);
+    else if (id !== 'absurd' && budget > 250) setBudget(50);
+    setRelationship(id);
+  };
 
   // Calculate percentage along track for exact alignment
   const getBudgetPercent = (val) => {
@@ -32,13 +40,20 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
 
   const currentPercent = getBudgetPercent(budget);
 
-  const ticks = [
+  const ticks = isAbsurd ? [
+    { val: 15, label: '$15' },
+    { val: 500, label: '$500' },
+    { val: 1000, label: '$1,000' },
+    { val: 2000, label: '$2,000' },
+    { val: 3000, label: '$3,000+' }
+  ] : [
     { val: 15, label: '$15' },
     { val: 50, label: '$50' },
     { val: 100, label: '$100' },
     { val: 175, label: '$175' },
     { val: 250, label: '$250+' }
   ];
+  const presets = isAbsurd ? [500, 1000, 1500, 2500] : [25, 50, 75, 125];
 
   const handleNext = () => {
     if (step < totalSteps) {
@@ -111,12 +126,17 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                 { 
                   id: 'close', 
                   title: 'Best Friend, Sibling, or Parent / Immediate Family ❤️', 
-                  desc: theme.closeDesc 
+                  desc: theme.closeDesc
+                },
+                {
+                  id: 'absurd',
+                  title: 'Parents, or people willing to pay an absurd price 💸',
+                  desc: 'The big-ticket gifts. Money is no object.'
                 }
               ].map(opt => (
                 <div
                   key={opt.id}
-                  onClick={() => setRelationship(opt.id)}
+                  onClick={() => chooseRelationship(opt.id)}
                   style={{
                     padding: '18px',
                     borderRadius: '14px',
@@ -186,7 +206,7 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                 type="range"
                 min={MIN_BUDGET}
                 max={MAX_BUDGET}
-                step="5"
+                step={BUDGET_STEP}
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}
                 style={{
@@ -230,7 +250,7 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
 
             {/* Quick Presets Buttons */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-              {[25, 50, 75, 125].map(b => (
+              {presets.map(b => (
                 <button
                   key={b}
                   onClick={() => setBudget(b)}
