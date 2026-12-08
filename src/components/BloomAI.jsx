@@ -45,7 +45,7 @@ export default function BloomAI({ open, onClose, listId, focusListId = '', onOpe
     const next = [...messages, { role: 'user', content }];
     setMessages(next); setText(''); setBusy(true);
     try {
-      const history = next.filter(m => m !== INTRO).map(({ role, content: c }) => ({ role, content: c }));
+      const history = next.filter(m => m.content !== INTRO.content).map(({ role, content: c }) => ({ role, content: c }));
       // Everything already suggested in this chat, so "something different" really is different.
       const shown = next.flatMap(m => (m.picks || []).map(p => (p.source === 'wishlist' ? `${p.listId}:${p.id}` : p.id)));
       const r = await api('POST', 'bloom', { messages: history, shown, focusListId });
@@ -59,6 +59,8 @@ export default function BloomAI({ open, onClose, listId, focusListId = '', onOpe
   };
 
   if (!open) return null;
+  // Netlify's free-plan badge sits in the bottom-right corner, so the message box moves up above it.
+  const badge = Boolean(document.getElementById('nl-badge-frame'));
   const bubble = (m) => ({ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '92%', background: m.role === 'user' ? 'var(--btn-primary-bg)' : 'rgba(255,255,255,0.07)', color: m.role === 'user' ? 'var(--btn-primary-color)' : '#e2e8f0', padding: '10px 14px', borderRadius: '14px', fontSize: '0.92rem', lineHeight: 1.45, whiteSpace: 'pre-wrap' });
 
   return (
@@ -67,7 +69,7 @@ export default function BloomAI({ open, onClose, listId, focusListId = '', onOpe
         <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Sparkles style={{ width: '18px', height: '18px' }} /></div>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 800, color: '#f8fafc' }}>Bloom AI</div>
-          <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{mode === 'claude' ? 'AI mode: searches the catalog and reads wishlists' : mode === 'lite' ? 'Built-in mode: understands ages, hobbies and budgets' : 'Your wishlist helper'}</div>
+          <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{mode === 'claude' ? 'AI mode: chats, searches the catalog and the web' : mode === 'lite' ? 'Built-in mode: understands ages, hobbies and budgets' : 'Your wishlist helper'}</div>
         </div>
         {canSpeak && <button onClick={toggleVoice} title={voice ? 'Voice replies on' : 'Voice replies off'} aria-label="Toggle spoken replies" aria-pressed={voice} style={{ background: 'none', border: 'none', color: voice ? '#a5b4fc' : '#94a3b8', cursor: 'pointer' }}>{voice ? <Volume2 style={{ width: '18px', height: '18px' }} /> : <VolumeX style={{ width: '18px', height: '18px' }} />}</button>}
         <button onClick={() => { setMessages([INTRO]); setMode(null); }} title="Start over" aria-label="Start over" style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><RotateCcw style={{ width: '17px', height: '17px' }} /></button>
@@ -112,8 +114,8 @@ export default function BloomAI({ open, onClose, listId, focusListId = '', onOpe
         <div ref={end} />
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ display: 'flex', gap: '8px', padding: '12px 14px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="What are you into? Or paste a product link…" aria-label="Message Bloom AI" maxLength={800} autoFocus
+      <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ display: 'flex', gap: '8px', padding: '12px 14px', paddingBottom: badge ? '80px' : '12px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask me anything, or paste a link…" aria-label="Message Bloom AI" maxLength={2000} autoFocus
           style={{ flex: 1, padding: '11px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)', color: '#fff', outline: 'none', fontSize: '0.92rem' }} />
         {Recognition && <button type="button" onClick={listen} aria-label={listening ? 'Stop listening' : 'Talk to Bloom'} title="Talk to Bloom" className="glass-pill" style={{ padding: '10px 12px', cursor: 'pointer', color: listening ? '#fca5a5' : '#cbd5e1', borderColor: listening ? '#fca5a5' : undefined }}><Mic style={{ width: '17px', height: '17px' }} /></button>}
         <button type="submit" disabled={busy || !text.trim()} className="festive-btn-primary" style={{ padding: '10px 14px' }} aria-label="Send"><Send style={{ width: '17px', height: '17px' }} /></button>

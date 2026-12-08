@@ -15,8 +15,9 @@ export default function ProductCard({ product, listId, compact = false, why = ''
 
   const fromList = product.source === 'wishlist';
   const idea = product.estimated === true;
-  const noPhoto = idea && !product.hasPhoto;
-  const price = `${idea ? '~' : ''}$${product.price}`;
+  const noPhoto = idea && !product.hasPhoto && product.source !== 'web';
+  const fromWeb = product.source === 'web';
+  const price = product.price > 0 ? `${idea ? '~' : ''}$${product.price}` : 'see price';
   const done = state === 'added' || state === 'already';
   const label = { idle: 'Add to my wishlist', adding: 'Adding…', added: 'Added', already: 'Already on your list', error: 'Try again' }[state];
 
@@ -47,7 +48,7 @@ export default function ProductCard({ product, listId, compact = false, why = ''
       </div>
       <div style={{ padding: compact ? 0 : '16px', display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, minWidth: 0 }}>
         <div>
-          <div style={{ fontSize: '0.68rem', color: '#a5b4fc', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{product.category}{compact ? ` · ${price}` : ''}{compact && idea ? ' · idea' : ''}</div>
+          <div style={{ fontSize: '0.68rem', color: '#a5b4fc', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{product.category}{compact ? ` · ${price}` : ''}{compact && idea && !fromWeb ? ' · idea' : ''}</div>
           <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: compact ? '0.88rem' : '0.98rem', lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{product.title}</div>
           {why && <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px', lineHeight: 1.35 }}>{why}</div>}
           {!compact && product.hasPhoto && product.photo && (
@@ -61,14 +62,14 @@ export default function ProductCard({ product, listId, compact = false, why = ''
             <button onClick={() => onOpenList?.(product.listId)} className="festive-btn-primary" style={{ padding: compact ? '6px 10px' : '8px 12px', fontSize: '0.8rem', flex: 1 }}>
               <Check style={{ width: '14px', height: '14px' }} /> Open list to claim
             </button>
-          ) : (
+          ) : fromWeb && !(product.price > 0) ? null : (
             <button onClick={add} disabled={state === 'adding' || done} className="festive-btn-primary" style={{ padding: compact ? '6px 10px' : '8px 12px', fontSize: '0.8rem', flex: 1, opacity: done ? 0.85 : 1 }}>
               {done ? <Check style={{ width: '14px', height: '14px' }} /> : <Plus style={{ width: '14px', height: '14px' }} />} {label}
             </button>
           )}
           {product.url && (
             <a href={product.url} target="_blank" rel="noopener noreferrer" className="festive-btn-secondary" style={{ padding: compact ? '6px 10px' : '8px 12px', fontSize: '0.8rem', textDecoration: 'none' }} title={`View on ${product.site || 'the store'}`}>
-              <ExternalLink style={{ width: '14px', height: '14px' }} /> {idea ? 'Find on Amazon' : 'View'}
+              <ExternalLink style={{ width: '14px', height: '14px' }} /> {idea && !fromWeb ? 'Find on Amazon' : 'View'}
             </a>
           )}
         </div>

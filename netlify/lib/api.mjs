@@ -104,7 +104,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
   // Products people add by link (our server read the page, so name/photo/price are real) join the shared catalog.
   async function addToCommunity(info) {
     const product = makeProduct(info);
-    if (!product) return;
+    if (!product) return false;
     for (let attempt = 0; attempt < 4; attempt++) {
       const cur = await store.getWithMetadata('catalog/community', { type: 'json' });
       const items = cur?.data?.items ? [...cur.data.items] : [];
@@ -113,8 +113,9 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
       else items.unshift(product);
       const body = { items: items.slice(0, MAX_COMMUNITY) };
       const res = cur ? await store.setJSON('catalog/community', body, { onlyIfMatch: cur.etag }) : await store.setJSON('catalog/community', body, { onlyIfNew: true });
-      if (res?.modified !== false) return;
+      if (res?.modified !== false) return true;
     }
+    return false;
   }
   // Attach a real listing (photo, price, link) to a gift idea. First match wins so nobody can overwrite a good one.
   async function attachListing(idea, info, by) {
@@ -478,7 +479,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
   }
 
   async function config() {
-    return json({ emailEnabled: mailer.enabled });
+    return json({ emailEnabled: mailer.enabled, aiEnabled: Boolean(bloomClient) });
   }
 
   async function forgot(req) {
@@ -601,8 +602,9 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     if (!url) throw new HttpError(400, 'Paste a product link first.');
     try {
       const info = await fetchProductImpl(url);
-      addToCommunity(info).catch(() => {}); // sharing it with the catalog must never get in the way
-      autoUpgrade(info).catch(() => {});
+      // Awaited, because the function can be frozen once it replies; a failure here must never get in the way.
+      await addToCommunity(info).catch(() => {});
+      await autoUpgrade(info).catch(() => {});
       return json(info);
     } catch (e) {
       throw new HttpError(422, e.message || 'Could not read that link.');
@@ -656,8 +658,8 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     for (const url of urls) {
       try {
         const info = await fetchProductImpl(url);
-        addToCommunity(info).catch(() => {});
-        autoUpgrade(info).catch(() => {});
+        const inCatalog = await addToCommunity(info).catch(() => false);
+        await autoUpgrade(info).catch(() => {});
         if (!info?.title) throw new Error('That page did not show a product name.');
         if (!(info.price > 0)) { out.push({ url, ok: false, title: info.title, image: info.image || '', error: 'I could not read a price on that page. Add it with the Add gift button and type the price.' }); continue; }
         const meta = inferGift(info.title, info.price);
@@ -665,7 +667,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
           id: `g_${now()}_${out.length}`, title: info.title, price: info.price, category: meta.category, closenessRequired: meta.closenessRequired,
           priority: 'High Wish ❤️', imageUrl: info.image || '', url: info.url || url, description: info.site ? `From ${info.site}.` : 'Added from a link.', tags: meta.tags
         });
-        out.push({ url, ok: true, added: r.added, title: r.item.title, price: r.item.price, image: r.item.imageUrl || '', site: info.site || '' });
+        out.push({ url, ok: true, added: r.added, title: r.item.title, price: r.item.price, image: r.item.imageUrl || '', site: info.site || '', inCatalog });
       } catch (e) {
         out.push({ url, ok: false, error: e.message || 'Could not open that link.' });
       }
@@ -796,7 +798,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     const user = await requireUser(req);
     const b = await readBody(req);
     const raw = (Array.isArray(b.messages) ? b.messages : []).filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim());
-    const messages = raw.map(m => ({ role: m.role, content: m.content.trim().slice(0, 800) })).slice(-12);
+    const messages = raw.map(m => ({ role: m.role, content: m.content.trim().slice(0, 2000) })).slice(-24);
     if (!messages.length || messages[messages.length - 1].role !== 'user') throw new HttpError(400, 'Tell Bloom what you are looking for.');
     const shown = (Array.isArray(b.shown) ? b.shown : []).filter(x => typeof x === 'string').map(x => x.slice(0, 80)).slice(-60);
     const focusListId = typeof b.focusListId === 'string' ? b.focusListId.slice(0, 40) : '';
@@ -811,7 +813,8 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     const names = (xs) => xs.map(x => `“${x.title.length > 60 ? x.title.slice(0, 57) + '…' : x.title}” ($${x.price})`).join(', ');
     const parts = [];
     const added = linked.filter(x => x.ok && x.added), dupes = linked.filter(x => x.ok && !x.added), bad = linked.filter(x => !x.ok);
-    if (added.length) parts.push(`Done! I added ${names(added)} to your wishlist, with the photo and price.`);
+    if (added.length) parts.push(`Done! I added ${names(added)} to your wishlist${added.every(x => x.inCatalog) ? ' and the catalog' : ''}, with the photo and price.`);
+    if (added.some(x => !x.inCatalog)) parts.push('The catalog only takes links where I can read a photo too.');
     if (dupes.length) parts.push(`${names(dupes)} ${dupes.length > 1 ? 'are' : 'is'} already on your wishlist.`);
     if (bad.length) parts.push(bad.length === 1 && !added.length && !dupes.length ? `I couldn't add that one: ${bad[0].error}` : `I couldn't read ${bad.length} of the links: ${bad[0].error}`);
     let reply = parts.join(' ');

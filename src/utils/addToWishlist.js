@@ -13,7 +13,9 @@ export async function addProductToWishlist(listId, product) {
     priority: 'High Wish ❤️',
     imageUrl: product.image,
     url: product.url,
-    description: product.estimated
+    description: product.source === 'web'
+      ? `Found on the web at ${product.site}. Check the price on the page.`
+      : product.estimated
       ? 'A gift idea from the catalog. The price is an estimate; the link searches Amazon for it.'
       : product.site ? `From ${product.site}.` : 'Added from the catalog.',
     tags: product.tags?.length ? product.tags : meta.tags,
