@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Search, Sparkles } from 'lucide-react';
+import {Search} from 'lucide-react';
 import { api } from '../api';
 import { Notice, inputStyle } from './ui';
 import ProductCard from './ProductCard';
@@ -75,19 +75,19 @@ export default function CatalogPage({ listId, onOpenBloom }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '14px', flexWrap: 'wrap', marginBottom: '22px' }}>
           <div>
             <h1 style={{ fontSize: 'clamp(2rem, 5vw, 2.8rem)', margin: '0 0 6px', letterSpacing: '-0.02em', lineHeight: 1.05 }} className="gold-gradient-text">Catalog</h1>
-            <p style={{ color: '#94a3b8', fontSize: '1rem', margin: 0 }}>Find things you'd love and add them to your wishlist in one tap.</p>
+            <p style={{ color: 'var(--muted)', fontSize: '1rem', margin: 0 }}>Find things you'd love and add them to your wishlist in one tap.</p>
           </div>
-          <button onClick={onOpenBloom} className="festive-btn-primary" style={{ padding: '10px 18px' }}><Sparkles style={{ width: '16px', height: '16px' }} /> Ask Bloom AI</button>
+          <button onClick={onOpenBloom} className="festive-btn-primary" style={{ padding: '10px 18px' }}>Ask Bloom AI</button>
         </div>
 
         <div className="catalog-bar">
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <div style={{ position: 'relative', flex: '3 1 260px' }}>
-              <Search style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', width: '17px', height: '17px', color: '#64748b' }} />
+              <Search style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', width: '17px', height: '17px', color: 'var(--muted)' }} />
               <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Search gifts… (try cologne, curly hair, bike)" aria-label="Search the catalog" style={{ ...inputStyle, paddingLeft: '42px', borderRadius: '9999px' }} />
             </div>
-            <select value={max} onChange={(e) => setMax(e.target.value)} aria-label="Price" style={{ ...inputStyle, flex: '1 1 130px', background: '#0f172a', borderRadius: '9999px' }}>{BUDGETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort" style={{ ...inputStyle, flex: '1 1 160px', background: '#0f172a', borderRadius: '9999px' }}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            <select value={max} onChange={(e) => setMax(e.target.value)} aria-label="Price" style={{ ...inputStyle, flex: '1 1 130px', background: 'var(--surface)', borderRadius: '9999px' }}>{BUDGETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort" style={{ ...inputStyle, flex: '1 1 160px', background: 'var(--surface)', borderRadius: '9999px' }}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           </div>
           <div className="chip-row" aria-label="Age group">
             {AGES.map(([v, label]) => (
@@ -97,7 +97,7 @@ export default function CatalogPage({ listId, onOpenBloom }) {
             ))}
           </div>
           <div className="chip-row">
-            <button onClick={() => setPhotos(!photos)} aria-pressed={photos} className={`cat-chip${photos ? ' active' : ''}`} style={photos ? { background: '#86efac', borderColor: '#86efac' } : undefined}>📷 Real photos only</button>
+            <button onClick={() => setPhotos(!photos)} aria-pressed={photos} className={`cat-chip${photos ? ' active' : ''}`} style={photos ? { background: 'var(--ok)', borderColor: 'var(--ok)' } : undefined}>Real photos only</button>
             {chip('', 'All', totalAll)}
             {Object.entries(meta.categories).sort((a, b) => b[1] - a[1]).map(([c, n]) => chip(c, c, n))}
           </div>
@@ -105,15 +105,15 @@ export default function CatalogPage({ listId, onOpenBloom }) {
 
         {error && <div style={{ marginBottom: '16px' }}><Notice tone="error">{error}</Notice></div>}
 
-        <div style={{ color: '#64748b', fontSize: '0.78rem', margin: '0 4px 10px' }}>💡 <strong>Ideas</strong> are well-known gifts with an estimated price (~) and a link that searches Amazon for them. Gifts with a real photo are verified listings.</div>
-        <div style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 4px 12px' }}>{loading && !items.length ? 'Searching…' : `${meta.total} ${meta.total === 1 ? 'gift' : 'gifts'}${q ? ` for “${q}”` : ''}`}</div>
+        <div style={{ color: 'var(--muted)', fontSize: '0.78rem', margin: '0 4px 10px' }}><strong>Ideas</strong> are well-known gifts with an estimated price (~) and a link that searches Amazon for them. Gifts with a real photo are verified listings.</div>
+        <div style={{ color: 'var(--muted)', fontSize: '0.85rem', margin: '0 4px 12px' }}>{loading && !items.length ? 'Searching…' : `${meta.total} ${meta.total === 1 ? 'gift' : 'gifts'}${q ? ` for “${q}”` : ''}`}</div>
 
         {!loading && !items.length && !error ? (
-          <div className="glass-card" style={{ padding: '44px 20px', textAlign: 'center', color: '#94a3b8' }}>
-            <div style={{ fontSize: '2rem', marginBottom: '6px' }}>🔎</div>
-            <div style={{ color: '#e2e8f0', fontWeight: 700, marginBottom: '4px' }}>Nothing matches yet</div>
+          <div className="glass-card" style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+            
+            <div style={{ color: 'var(--ink-soft)', fontWeight: 700, marginBottom: '4px' }}>Nothing matches yet</div>
             Try a different word or a higher price, or ask Bloom AI for ideas.
-            <div><button onClick={onOpenBloom} className="festive-btn-primary" style={{ marginTop: '14px', padding: '9px 18px' }}><Sparkles style={{ width: '15px', height: '15px' }} /> Ask Bloom AI</button></div>
+            <div><button onClick={onOpenBloom} className="festive-btn-primary" style={{ marginTop: '14px', padding: '9px 18px' }}>Ask Bloom AI</button></div>
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '22px' }}>
@@ -122,20 +122,20 @@ export default function CatalogPage({ listId, onOpenBloom }) {
         )}
 
         <div ref={sentinel} style={{ height: '1px' }} />
-        {loading && items.length > 0 && <div style={{ textAlign: 'center', color: '#94a3b8', padding: '24px' }}>Loading more…</div>}
+        {loading && items.length > 0 && <div style={{ textAlign: 'center', color: 'var(--muted)', padding: '24px' }}>Loading more…</div>}
         {more && !loading && <div style={{ textAlign: 'center', padding: '20px' }}><button onClick={() => load(page + 1, false)} className="festive-btn-secondary">Load more</button></div>}
-        {!more && items.length > 0 && <div style={{ textAlign: 'center', color: '#64748b', fontSize: '0.85rem', padding: '28px' }}>You’ve seen everything for now. Add a gift by link on your wishlist and it shows up here for everyone.</div>}
+        {!more && items.length > 0 && <div style={{ textAlign: 'center', color: 'var(--muted)', fontSize: '0.85rem', padding: '28px' }}>You’ve seen everything for now. Add a gift by link on your wishlist and it shows up here for everyone.</div>}
         <div style={{ textAlign: 'center', paddingTop: '6px' }}>
-          <button onClick={async () => { setCredits([]); try { setCredits(await (await fetch('/ideas/photo-credits.json')).json()); } catch { setCredits([]); } }} style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', fontSize: '0.78rem', textDecoration: 'underline' }}>Photo credits</button>
+          <button onClick={async () => { setCredits([]); try { setCredits(await (await fetch('/ideas/photo-credits.json')).json()); } catch { setCredits([]); } }} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.78rem', textDecoration: 'underline' }}>Photo credits</button>
         </div>
         {credits && (
-          <div role="dialog" aria-label="Photo credits" onClick={() => setCredits(null)} style={{ position: 'fixed', inset: 0, zIndex: 140, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-            <div onClick={(e) => e.stopPropagation()} className="glass-card" style={{ width: '100%', maxWidth: '640px', maxHeight: '80vh', overflowY: 'auto', padding: '24px', background: '#0b1220' }}>
+          <div role="dialog" aria-label="Photo credits" onClick={() => setCredits(null)} style={{ position: 'fixed', inset: 0, zIndex: 140, background: 'var(--overlay)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+            <div onClick={(e) => e.stopPropagation()} className="glass-card" style={{ width: '100%', maxWidth: '640px', maxHeight: '80vh', overflowY: 'auto', padding: '24px', background: 'var(--surface)' }}>
               <h2 style={{ margin: '0 0 6px' }}>Photo credits</h2>
-              <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 14px' }}>Some gift photos come from Wikimedia Commons under free licenses. Thank you to the photographers.</p>
-              {credits.length === 0 ? <p style={{ color: '#94a3b8' }}>No credits to show yet.</p> : credits.map(c => (
-                <div key={c.title} style={{ fontSize: '0.82rem', color: '#cbd5e1', padding: '6px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                  <strong>{c.title}</strong>: {c.credit}, <a href={c.source} target="_blank" rel="noopener noreferrer" style={{ color: '#a5b4fc' }}>{c.license}</a>
+              <p style={{ color: 'var(--muted)', fontSize: '0.85rem', margin: '0 0 14px' }}>Some gift photos come from Wikimedia Commons under free licenses. Thank you to the photographers.</p>
+              {credits.length === 0 ? <p style={{ color: 'var(--muted)' }}>No credits to show yet.</p> : credits.map(c => (
+                <div key={c.title} style={{ fontSize: '0.82rem', color: 'var(--ink-soft)', padding: '6px 0', borderBottom: '1px solid var(--line)' }}>
+                  <strong>{c.title}</strong>: {c.credit}, <a href={c.source} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>{c.license}</a>
                 </div>
               ))}
               <button onClick={() => setCredits(null)} className="festive-btn-secondary" style={{ marginTop: '14px' }}>Close</button>

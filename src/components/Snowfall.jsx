@@ -48,7 +48,7 @@ function Particles({ variant }) {
           ctx.lineTo(f.x - r * 0.7, f.y);
           ctx.closePath();
         } else {
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          ctx.fillStyle = `rgba(150, 165, 180, ${f.opacity})`;
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, false);
         }
         ctx.fill();

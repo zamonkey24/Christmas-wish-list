@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Sparkles, X, Send, RotateCcw, Mic, Volume2, VolumeX } from 'lucide-react';
+import {X, Send, RotateCcw, Mic, Volume2, VolumeX} from 'lucide-react';
 import { api } from '../api';
 import ProductCard from './ProductCard';
 
 const STORE_KEY = 'giftbloom_bloom_chat';
-const INTRO = { role: 'assistant', content: "Hi, I'm Bloom AI ✨ Tell me what you're into, your age and a budget, and I'll find things for your wishlist. You can also paste a product link and I'll add it with the photo and price." };
+const INTRO = { role: 'assistant', content: "Hi, I'm Bloom AI. Tell me what you're into, your age and a budget, and I'll find things for your wishlist. You can also paste a product link and I'll add it with the photo and price." };
 const VOICE_KEY = 'giftbloom_bloom_voice';
 const Recognition = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -61,19 +61,19 @@ export default function BloomAI({ open, onClose, listId, focusListId = '', onOpe
   if (!open) return null;
   // Netlify's free-plan badge sits in the bottom-right corner, so the message box moves up above it.
   const badge = Boolean(document.getElementById('nl-badge-frame'));
-  const bubble = (m) => ({ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '92%', background: m.role === 'user' ? 'var(--btn-primary-bg)' : 'rgba(255,255,255,0.07)', color: m.role === 'user' ? 'var(--btn-primary-color)' : '#e2e8f0', padding: '10px 14px', borderRadius: '14px', fontSize: '0.92rem', lineHeight: 1.45, whiteSpace: 'pre-wrap' });
+  const bubble = (m) => ({ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '92%', background: m.role === 'user' ? 'var(--btn-primary-bg)' : 'var(--tint)', color: m.role === 'user' ? 'var(--btn-primary-color)' : 'var(--ink-soft)', padding: '10px 14px', borderRadius: '14px', fontSize: '0.92rem', lineHeight: 1.45, whiteSpace: 'pre-wrap' });
 
   return (
-    <div role="dialog" aria-label="Bloom AI" style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(430px, 100vw)', zIndex: 130, display: 'flex', flexDirection: 'column', background: '#0b1220', borderLeft: '1px solid rgba(165,180,252,0.35)', boxShadow: '-12px 0 40px rgba(0,0,0,0.5)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 16px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-        <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Sparkles style={{ width: '18px', height: '18px' }} /></div>
+    <div role="dialog" aria-label="Bloom AI" style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(430px, 100vw)', zIndex: 130, display: 'flex', flexDirection: 'column', background: 'var(--surface)', borderLeft: '1px solid color-mix(in srgb, var(--accent) 35%, transparent)', boxShadow: '-12px 0 40px var(--overlay)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 16px', borderBottom: '1px solid var(--line)' }}>
+        <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}></div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 800, color: '#f8fafc' }}>Bloom AI</div>
-          <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{mode === 'claude' ? 'AI mode: chats, searches the catalog and the web' : mode === 'lite' ? 'Built-in mode: understands ages, hobbies and budgets' : 'Your wishlist helper'}</div>
+          <div style={{ fontWeight: 800, color: 'var(--ink)' }}>Bloom AI</div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>{mode === 'claude' ? 'AI mode: chats, searches the catalog and the web' : mode === 'lite' ? 'Built-in mode: understands ages, hobbies and budgets' : 'Your wishlist helper'}</div>
         </div>
-        {canSpeak && <button onClick={toggleVoice} title={voice ? 'Voice replies on' : 'Voice replies off'} aria-label="Toggle spoken replies" aria-pressed={voice} style={{ background: 'none', border: 'none', color: voice ? '#a5b4fc' : '#94a3b8', cursor: 'pointer' }}>{voice ? <Volume2 style={{ width: '18px', height: '18px' }} /> : <VolumeX style={{ width: '18px', height: '18px' }} />}</button>}
-        <button onClick={() => { setMessages([INTRO]); setMode(null); }} title="Start over" aria-label="Start over" style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><RotateCcw style={{ width: '17px', height: '17px' }} /></button>
-        <button onClick={onClose} title="Close" aria-label="Close Bloom AI" style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><X style={{ width: '20px', height: '20px' }} /></button>
+        {canSpeak && <button onClick={toggleVoice} title={voice ? 'Voice replies on' : 'Voice replies off'} aria-label="Toggle spoken replies" aria-pressed={voice} style={{ background: 'none', border: 'none', color: voice ? 'var(--accent)' : 'var(--muted)', cursor: 'pointer' }}>{voice ? <Volume2 style={{ width: '18px', height: '18px' }} /> : <VolumeX style={{ width: '18px', height: '18px' }} />}</button>}
+        <button onClick={() => { setMessages([INTRO]); setMode(null); }} title="Start over" aria-label="Start over" style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer' }}><RotateCcw style={{ width: '17px', height: '17px' }} /></button>
+        <button onClick={onClose} title="Close" aria-label="Close Bloom AI" style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer' }}><X style={{ width: '20px', height: '20px' }} /></button>
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -84,10 +84,10 @@ export default function BloomAI({ open, onClose, listId, focusListId = '', onOpe
               <div style={{ display: 'grid', gap: '8px', alignSelf: 'stretch' }}>
                 {m.linked.map((x, k) => (
                   <div key={k} className="glass-card" style={{ display: 'flex', gap: '10px', alignItems: 'center', padding: '8px', borderRadius: '12px' }}>
-                    {x.image ? <img src={x.image} alt="" style={{ width: '52px', height: '52px', objectFit: 'cover', borderRadius: '8px', background: '#fff' }} /> : <div style={{ width: '52px', height: '52px', borderRadius: '8px', background: 'rgba(255,255,255,0.08)' }} />}
+                    {x.image ? <img src={x.image} alt="" style={{ width: '52px', height: '52px', objectFit: 'cover', borderRadius: '8px', background: '#fff' }} /> : <div style={{ width: '52px', height: '52px', borderRadius: '8px', background: 'var(--tint)' }} />}
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ color: '#f1f5f9', fontSize: '0.85rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.title || x.url}</div>
-                      <div style={{ fontSize: '0.78rem', color: x.ok ? '#86efac' : '#fca5a5' }}>{x.ok ? `${x.added ? '✓ Added' : 'Already on your list'} · $${x.price}` : 'Could not add'}</div>
+                      <div style={{ color: 'var(--ink)', fontSize: '0.85rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.title || x.url}</div>
+                      <div style={{ fontSize: '0.78rem', color: x.ok ? 'var(--ok)' : 'var(--bad)' }}>{x.ok ? `${x.added ? '✓ Added' : 'Already on your list'} · $${x.price}` : 'Could not add'}</div>
                     </div>
                   </div>
                 ))}
@@ -100,24 +100,24 @@ export default function BloomAI({ open, onClose, listId, focusListId = '', onOpe
             )}
             {i === messages.length - 1 && !busy && m.followUps?.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {m.followUps.map(f => <button key={f} onClick={() => send(f)} className="glass-pill" style={{ padding: '6px 12px', fontSize: '0.78rem', color: '#cbd5e1', cursor: 'pointer' }}>{f}</button>)}
+                {m.followUps.map(f => <button key={f} onClick={() => send(f)} className="glass-pill" style={{ padding: '6px 12px', fontSize: '0.78rem', color: 'var(--ink-soft)', cursor: 'pointer' }}>{f}</button>)}
               </div>
             )}
           </React.Fragment>
         ))}
         {messages.length === 1 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            {IDEAS.map(i => <button key={i} onClick={() => send(i)} className="glass-pill" style={{ padding: '7px 12px', fontSize: '0.8rem', color: '#cbd5e1', cursor: 'pointer' }}>{i}</button>)}
+            {IDEAS.map(i => <button key={i} onClick={() => send(i)} className="glass-pill" style={{ padding: '7px 12px', fontSize: '0.8rem', color: 'var(--ink-soft)', cursor: 'pointer' }}>{i}</button>)}
           </div>
         )}
-        {busy && <div style={{ ...bubble({ role: 'assistant' }), color: '#94a3b8' }}>Bloom is thinking…</div>}
+        {busy && <div style={{ ...bubble({ role: 'assistant' }), color: 'var(--muted)' }}>Bloom is thinking…</div>}
         <div ref={end} />
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ display: 'flex', gap: '8px', padding: '12px 14px', paddingBottom: badge ? '80px' : '12px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+      <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ display: 'flex', gap: '8px', padding: '12px 14px', paddingBottom: badge ? '80px' : '12px', borderTop: '1px solid var(--line)' }}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask me anything, or paste a link…" aria-label="Message Bloom AI" maxLength={2000} autoFocus
-          style={{ flex: 1, padding: '11px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)', color: '#fff', outline: 'none', fontSize: '0.92rem' }} />
-        {Recognition && <button type="button" onClick={listen} aria-label={listening ? 'Stop listening' : 'Talk to Bloom'} title="Talk to Bloom" className="glass-pill" style={{ padding: '10px 12px', cursor: 'pointer', color: listening ? '#fca5a5' : '#cbd5e1', borderColor: listening ? '#fca5a5' : undefined }}><Mic style={{ width: '17px', height: '17px' }} /></button>}
+          style={{ flex: 1, padding: '11px 14px', borderRadius: '12px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)', outline: 'none', fontSize: '0.92rem' }} />
+        {Recognition && <button type="button" onClick={listen} aria-label={listening ? 'Stop listening' : 'Talk to Bloom'} title="Talk to Bloom" className="glass-pill" style={{ padding: '10px 12px', cursor: 'pointer', color: listening ? 'var(--bad)' : 'var(--ink-soft)', borderColor: listening ? 'var(--bad)' : undefined }}><Mic style={{ width: '17px', height: '17px' }} /></button>}
         <button type="submit" disabled={busy || !text.trim()} className="festive-btn-primary" style={{ padding: '10px 14px' }} aria-label="Send"><Send style={{ width: '17px', height: '17px' }} /></button>
       </form>
     </div>

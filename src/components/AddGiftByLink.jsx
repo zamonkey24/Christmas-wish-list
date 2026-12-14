@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link2, Plus, Sparkles } from 'lucide-react';
+import {Link2, Plus} from 'lucide-react';
 import { api } from '../api';
 import { inferGift } from '../utils/inferGift';
 import { Field, Notice, inputStyle } from './ui';
@@ -56,16 +56,16 @@ export default function AddGiftByLink({ onAddItem, onManual }) {
   };
 
   return (
-    <div className="glass-card" style={{ padding: '22px', marginBottom: '28px', border: '1px solid rgba(251, 191, 36, 0.35)' }}>
-      <h3 style={{ fontSize: '1.15rem', color: '#fbbf24', margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Sparkles style={{ width: '18px', height: '18px' }} /> Add a gift
+    <div className="glass-card" style={{ padding: '22px', marginBottom: '28px', border: '1px solid color-mix(in srgb, var(--accent) 35%, transparent)' }}>
+      <h3 style={{ fontSize: '1.15rem', color: 'var(--accent)', margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        Add a gift
       </h3>
-      <p style={{ color: '#94a3b8', fontSize: '0.88rem', margin: '0 0 14px' }}>Paste a link to the product. We’ll find the name, photo and price for you.</p>
+      <p style={{ color: 'var(--muted)', fontSize: '0.88rem', margin: '0 0 14px' }}>Paste a link to the product. We’ll find the name, photo and price for you.</p>
 
       {!draft && (
         <form onSubmit={find} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <div style={{ position: 'relative', flex: '1 1 280px' }}>
-            <Link2 style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', color: '#64748b' }} />
+            <Link2 style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', color: 'var(--muted)' }} />
             <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.amazon.com/…" aria-label="Product link" style={{ ...inputStyle, paddingLeft: '36px' }} />
           </div>
           <button type="submit" disabled={busy || !url.trim()} className="festive-btn-primary" style={{ padding: '11px 22px' }}>{busy ? 'Reading the page…' : 'Find gift'}</button>
@@ -78,7 +78,7 @@ export default function AddGiftByLink({ onAddItem, onManual }) {
         <form onSubmit={add}>
           {error && <div style={{ marginBottom: '14px' }}><Notice tone={draft.auto ? 'error' : 'info'}>{error}</Notice></div>}
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 170px) 1fr', gap: '18px', alignItems: 'start' }}>
-            <div style={{ aspectRatio: '1', borderRadius: '14px', overflow: 'hidden', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: '0.8rem', textAlign: 'center' }}>
+            <div style={{ aspectRatio: '1', borderRadius: '14px', overflow: 'hidden', background: 'var(--tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted)', fontSize: '0.8rem', textAlign: 'center' }}>
               {draft.image ? <img src={draft.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#fff' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} /> : 'No photo found'}
             </div>
             <div>
@@ -88,7 +88,7 @@ export default function AddGiftByLink({ onAddItem, onManual }) {
                   <input required type="number" min="1" step="1" value={draft.price} onChange={set('price')} style={inputStyle} />
                 </Field>
                 <Field label="How much do you want it?">
-                  <select value={draft.priority} onChange={set('priority')} style={{ ...inputStyle, background: '#0f172a' }}>{PRIORITIES.map(p => <option key={p}>{p}</option>)}</select>
+                  <select value={draft.priority} onChange={set('priority')} style={{ ...inputStyle, background: 'var(--surface)' }}>{PRIORITIES.map(p => <option key={p}>{p}</option>)}</select>
                 </Field>
               </div>
               <Field label="Please get… (optional)" hint="A color, size or scent people must pick. They’ll see a reminder before the link opens.">
@@ -107,7 +107,7 @@ export default function AddGiftByLink({ onAddItem, onManual }) {
       )}
 
       {!draft && (
-        <button type="button" onClick={onManual} style={{ marginTop: '12px', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '0.82rem', textDecoration: 'underline', padding: 0 }}>
+        <button type="button" onClick={onManual} style={{ marginTop: '12px', background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.82rem', textDecoration: 'underline', padding: 0 }}>
           or fill in all the details yourself
         </button>
       )}

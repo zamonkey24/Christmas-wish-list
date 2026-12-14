@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { Sparkles, ArrowRight, ArrowLeft } from 'lucide-react';
+import {ArrowRight, ArrowLeft} from 'lucide-react';
 import { INTERESTS, STYLES } from '../utils/recommend';
 import { useTheme } from '../ThemeContext';
 
 const optionStyle = (selected) => ({
   padding: '18px',
   borderRadius: '14px',
-  background: selected ? 'rgba(251, 191, 36, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-  border: selected ? '2px solid #fbbf24' : '1px solid rgba(255, 255, 255, 0.08)',
+  background: selected ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'var(--tint)',
+  border: selected ? '2px solid var(--accent)' : '1px solid var(--line)',
   cursor: 'pointer',
   transition: 'all 0.2s ease'
 });
@@ -82,7 +82,7 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
 
         {/* Step Indicator */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fbbf24', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--accent)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
             Step {step} of {totalSteps}
           </span>
           <div style={{ display: 'flex', gap: '6px' }}>
@@ -93,7 +93,7 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                   width: '24px',
                   height: '6px',
                   borderRadius: '3px',
-                  background: s <= step ? '#fbbf24' : 'rgba(255, 255, 255, 0.1)',
+                  background: s <= step ? 'var(--accent)' : 'var(--tint-2)',
                   transition: 'all 0.3s ease'
                 }}
               />
@@ -107,7 +107,7 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
             <h2 style={{ fontSize: '1.75rem', marginBottom: '8px' }}>
               How do you know {ownerName || "me"}? {theme.quizEmoji}
             </h2>
-            <p style={{ color: '#94a3b8', marginBottom: '28px', fontSize: '0.95rem' }}>
+            <p style={{ color: 'var(--muted)', marginBottom: '28px', fontSize: '0.95rem' }}>
               Pick your relationship so the quiz recommends appropriate gift ideas!
             </p>
 
@@ -115,22 +115,22 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
               {[
                 { 
                   id: 'casual', 
-                  title: 'School Friend, Classmate, or Distant Relative 🎒', 
+                  title: 'School Friend, Classmate, or Distant Relative', 
                   desc: 'Looking for fun, casual, or budget-friendly gift ideas.' 
                 },
                 { 
                   id: 'friend', 
-                  title: 'Good Friend or Cousin 🌟', 
+                  title: 'Good Friend or Cousin', 
                   desc: 'Looking for something thoughtful that matches my hobbies & tech.' 
                 },
                 { 
                   id: 'close', 
-                  title: 'Best Friend, Sibling, or Parent / Immediate Family ❤️', 
+                  title: 'Best Friend, Sibling, or Parent / Immediate Family', 
                   desc: theme.closeDesc
                 },
                 {
                   id: 'absurd',
-                  title: 'Parents, or people willing to pay an absurd price 💸',
+                  title: 'Parents, or people willing to pay an absurd price',
                   desc: 'The big-ticket gifts. Money is no object.'
                 }
               ].map(opt => (
@@ -140,8 +140,8 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                   style={{
                     padding: '18px',
                     borderRadius: '14px',
-                    background: relationship === opt.id ? 'rgba(251, 191, 36, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                    border: relationship === opt.id ? '2px solid #fbbf24' : '1px solid rgba(255, 255, 255, 0.08)',
+                    background: relationship === opt.id ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'var(--tint)',
+                    border: relationship === opt.id ? '2px solid var(--accent)' : '1px solid var(--line)',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease',
                     display: 'flex',
@@ -149,10 +149,10 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                     gap: '4px'
                   }}
                 >
-                  <strong style={{ fontSize: '1.05rem', color: relationship === opt.id ? '#fbbf24' : '#f8fafc' }}>
+                  <strong style={{ fontSize: '1.05rem', color: relationship === opt.id ? 'var(--accent)' : 'var(--ink)' }}>
                     {opt.title}
                   </strong>
-                  <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>{opt.desc}</span>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>{opt.desc}</span>
                 </div>
               ))}
             </div>
@@ -163,9 +163,9 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
         {step === 2 && (
           <div className="animate-fade-in">
             <h2 style={{ fontSize: '1.75rem', marginBottom: '8px' }}>
-              What is your target budget? 💰
+              What is your target budget?
             </h2>
-            <p style={{ color: '#94a3b8', marginBottom: '28px', fontSize: '0.95rem' }}>
+            <p style={{ color: 'var(--muted)', marginBottom: '28px', fontSize: '0.95rem' }}>
               Drag the slider to set your budget. The dollar markers below are positioned precisely to match the slider knob!
             </p>
 
@@ -174,7 +174,7 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
               <div style={{ fontSize: '3.5rem', fontWeight: 800 }} className="gold-gradient-text">
                 ${budget}
               </div>
-              <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Target spending limit</span>
+              <span style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>Target spending limit</span>
             </div>
 
             {/* Precise Slider Container */}
@@ -187,15 +187,14 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                   top: '-32px',
                   left: `${currentPercent}%`,
                   transform: 'translateX(-50%)',
-                  background: '#fbbf24',
-                  color: '#0f172a',
+                  background: 'var(--accent)',
+                  color: 'var(--accent-ink)',
                   fontWeight: 800,
                   fontSize: '0.8rem',
                   padding: '2px 8px',
                   borderRadius: '6px',
                   whiteSpace: 'nowrap',
                   pointerEvents: 'none',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
                   transition: 'left 0.05s ease-out'
                 }}
               >
@@ -215,7 +214,7 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                   borderRadius: '6px',
                   cursor: 'pointer',
                   appearance: 'none',
-                  background: `linear-gradient(to right, #fbbf24 0%, #fbbf24 ${currentPercent}%, rgba(255,255,255,0.15) ${currentPercent}%, rgba(255,255,255,0.15) 100%)`
+                  background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${currentPercent}%, var(--tint-2) ${currentPercent}%, var(--tint-2) 100%)`
                 }}
               />
 
@@ -238,8 +237,8 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                         cursor: 'pointer'
                       }}
                     >
-                      <div style={{ width: '2px', height: '6px', background: isSelected ? '#fbbf24' : 'rgba(255, 255, 255, 0.3)', marginBottom: '4px' }} />
-                      <span style={{ fontSize: '0.8rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? '#fbbf24' : '#94a3b8' }}>
+                      <div style={{ width: '2px', height: '6px', background: isSelected ? 'var(--accent)' : 'var(--tint-2)', marginBottom: '4px' }} />
+                      <span style={{ fontSize: '0.8rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? 'var(--accent)' : 'var(--muted)' }}>
                         {t.label}
                       </span>
                     </div>
@@ -258,9 +257,9 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                   style={{
                     padding: '10px',
                     fontWeight: 600,
-                    color: budget === b ? '#0f172a' : '#e2e8f0',
-                    background: budget === b ? '#fbbf24' : undefined,
-                    borderColor: budget === b ? '#fbbf24' : undefined,
+                    color: budget === b ? 'var(--accent-ink)' : 'var(--ink-soft)',
+                    background: budget === b ? 'var(--accent)' : undefined,
+                    borderColor: budget === b ? 'var(--accent)' : undefined,
                     cursor: 'pointer'
                   }}
                 >
@@ -275,9 +274,9 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
         {step === 3 && (
           <div className="animate-fade-in">
             <h2 style={{ fontSize: '1.75rem', marginBottom: '8px' }}>
-              What kind of gifts sound good? ✨
+              What kind of gifts sound good?
             </h2>
-            <p style={{ color: '#94a3b8', marginBottom: '28px', fontSize: '0.95rem' }}>
+            <p style={{ color: 'var(--muted)', marginBottom: '28px', fontSize: '0.95rem' }}>
               Pick as many as you like, or none to be surprised.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
@@ -290,12 +289,12 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                     style={{ ...optionStyle(isSelected), padding: '16px' }}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'nowrap' }}>
-                      <span style={{ fontWeight: 600, fontSize: '0.95rem', color: isSelected ? '#fbbf24' : '#e2e8f0' }}>
-                        {isSelected ? '✅ ' : ''}{v.label}
+                      <span style={{ fontWeight: 600, fontSize: '0.95rem', color: isSelected ? 'var(--accent)' : 'var(--ink-soft)' }}>
+                        {isSelected ? '' : ''}{v.label}
                       </span>
                       {v.hot && (
-                        <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#1a1405', background: 'linear-gradient(135deg, #fbbf24, #f59e0b)', padding: '2px 7px', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
-                          🔥 Highly wanted
+                        <span style={{ fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '2px 7px', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
+                          Highly wanted
                         </span>
                       )}
                     </span>
@@ -310,16 +309,16 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
         {step === 4 && (
           <div className="animate-fade-in">
             <h2 style={{ fontSize: '1.75rem', marginBottom: '8px' }}>
-              What kind of gift is it? 🎀
+              What kind of gift is it?
             </h2>
-            <p style={{ color: '#94a3b8', marginBottom: '28px', fontSize: '0.95rem' }}>
+            <p style={{ color: 'var(--muted)', marginBottom: '28px', fontSize: '0.95rem' }}>
               This helps break ties between gifts at a similar price.
             </p>
             <div style={{ display: 'grid', gap: '14px' }}>
               {STYLES.map(opt => (
                 <div key={opt.id} onClick={() => setStyle(opt.id)} style={optionStyle(style === opt.id)}>
-                  <strong style={{ fontSize: '1.05rem', color: style === opt.id ? '#fbbf24' : '#f8fafc', display: 'block', marginBottom: '4px' }}>{opt.label}</strong>
-                  <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>{opt.desc}</span>
+                  <strong style={{ fontSize: '1.05rem', color: style === opt.id ? 'var(--accent)' : 'var(--ink)', display: 'block', marginBottom: '4px' }}>{opt.label}</strong>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>{opt.desc}</span>
                 </div>
               ))}
             </div>
@@ -330,9 +329,9 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
         {step === 5 && (
           <div className="animate-fade-in">
             <h2 style={{ fontSize: '1.75rem', marginBottom: '8px' }}>
-              How should we package your recommendation? 🎁
+              How should we package your recommendation?
             </h2>
-            <p style={{ color: '#94a3b8', marginBottom: '28px', fontSize: '0.95rem' }}>
+            <p style={{ color: 'var(--muted)', marginBottom: '28px', fontSize: '0.95rem' }}>
               Choose whether you'd like multiple smaller gifts or one big item.
             </p>
 
@@ -340,17 +339,17 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
               {[
                 { 
                   id: 'combo', 
-                  title: '🎁 The Thoughtful Bundle (2-3 smaller items)', 
+                  title: 'The Thoughtful Bundle (2-3 smaller items)', 
                   desc: `Combines 2 or 3 items that together fit your $${budget} budget perfectly!` 
                 },
                 { 
                   id: 'fill', 
-                  title: '🎒 Fill It Up (as many gifts as it takes)', 
+                  title: 'Fill It Up (as many gifts as it takes)', 
                   desc: `Stacks big and small gifts until your $${budget} is used up.` 
                 },
                 { 
                   id: 'solo', 
-                  title: '👑 The Crown Jewel (1 main flagship gift)', 
+                  title: 'The Crown Jewel (1 main flagship gift)', 
                   desc: `Highlights 1 top stand-out gift that matches your target budget!` 
                 },
                 { 
@@ -365,16 +364,16 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
                   style={{
                     padding: '20px',
                     borderRadius: '14px',
-                    background: strategy === opt.id ? 'rgba(251, 191, 36, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                    border: strategy === opt.id ? '2px solid #fbbf24' : '1px solid rgba(255, 255, 255, 0.08)',
+                    background: strategy === opt.id ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'var(--tint)',
+                    border: strategy === opt.id ? '2px solid var(--accent)' : '1px solid var(--line)',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease'
                   }}
                 >
-                  <strong style={{ fontSize: '1.1rem', color: strategy === opt.id ? '#fbbf24' : '#f8fafc', display: 'block', marginBottom: '4px' }}>
+                  <strong style={{ fontSize: '1.1rem', color: strategy === opt.id ? 'var(--accent)' : 'var(--ink)', display: 'block', marginBottom: '4px' }}>
                     {opt.title}
                   </strong>
-                  <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>{opt.desc}</span>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>{opt.desc}</span>
                 </div>
               ))}
             </div>
@@ -382,7 +381,7 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
         )}
 
         {/* Control Buttons */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '36px', paddingTop: '20px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '36px', paddingTop: '20px', borderTop: '1px solid var(--line)' }}>
           {step > 1 ? (
             <button onClick={handleBack} className="festive-btn-secondary">
               <ArrowLeft style={{ width: '16px', height: '16px' }} />
@@ -393,7 +392,6 @@ export default function Quiz({ onCompleteQuiz, ownerName }) {
           <button onClick={handleNext} className="festive-btn-primary">
             {step === totalSteps ? (
               <>
-                <Sparkles style={{ width: '18px', height: '18px' }} />
                 Generate My Personal Gift List!
               </>
             ) : (

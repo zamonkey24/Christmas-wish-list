@@ -1,54 +1,45 @@
 import React from 'react';
 import { useTheme } from '../ThemeContext';
 
-// Top bar on every screen: signed out = Log In / Sign Up on the right; signed in = tabs + account.
+// Top bar on every screen: signed out = Log in / Sign up on the right; signed in = tabs + account.
 export default function AccountBar({ user, tab, sharedCount, authMode, onTab, onSignOut, onLogIn, onSignUp }) {
   const theme = useTheme();
-  const tabBtn = (id, long, short) => (
-    <button
-      key={id}
-      onClick={() => onTab(id)}
-      style={{
-        background: tab === id ? 'rgba(165, 180, 252, 0.16)' : 'transparent',
-        border: tab === id ? '1px solid rgba(165, 180, 252, 0.55)' : '1px solid transparent',
-        color: tab === id ? '#fbbf24' : '#e2e8f0',
-        padding: '6px 14px', borderRadius: '9999px', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', whiteSpace: 'nowrap'
-      }}
-    >
-      <span className="lbl-long">{long}</span>
-      <span className="lbl-short">{short}</span>
+  const link = (id, label, short) => (
+    <button key={id} onClick={() => onTab(id)} className={`nav-link${tab === id ? ' active' : ''}`}>
+      <span className="lbl-long">{label}</span>
+      <span className="lbl-short">{short || label}</span>
     </button>
   );
+  const quiet = { background: 'none', border: 'none', padding: '6px 4px', cursor: 'pointer', fontSize: '0.9rem', color: 'var(--muted)' };
 
   return (
-    <div style={{ position: 'sticky', top: 0, zIndex: 60, height: 'var(--accountbar-h)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'nowrap', padding: '0 16px', background: 'var(--header-bg)', borderBottom: '1px solid var(--header-border)', backdropFilter: 'blur(12px)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-        <button onClick={() => onTab('home')} aria-label="GiftBloom home" style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
-          <span style={{ display: 'inline-flex' }}><theme.Logo size={24} /></span>
-          <strong className="gold-gradient-text accountbar-brand" style={{ fontSize: '1.02rem' }}>GiftBloom</strong>
+    <div style={{ position: 'sticky', top: 0, zIndex: 60, height: 'var(--accountbar-h)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '0 24px', background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '22px', minWidth: 0, height: '100%' }}>
+        <button onClick={() => onTab('home')} aria-label="GiftBloom home" className="accountbar-home" style={{ display: 'flex', alignItems: 'center', gap: '9px', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--accent)' }}>
+          <theme.Logo size={22} />
+          <span className="font-heading accountbar-brand" style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--ink)' }}>GiftBloom</span>
         </button>
         {user && (
-          <nav className="accountbar-tabs" style={{ display: 'flex', gap: '4px', marginLeft: '10px' }}>
-            {tabBtn('mine', '🎁 My Wishlist', '🎁 Mine')}
-            {tabBtn('catalog', '🛍️ Catalog', '🛍️')}
-            {tabBtn('santa', '🎅 Secret Santa', '🎅')}
-            {tabBtn('shared', `👥 Shared with me${sharedCount ? ` (${sharedCount})` : ''}`, `👥${sharedCount ? ` ${sharedCount}` : ''}`)}
+          <nav className="accountbar-tabs" style={{ display: 'flex', height: '100%', alignItems: 'stretch' }}>
+            {link('mine', 'My wishlist', 'Mine')}
+            {link('catalog', 'Catalog')}
+            {link('santa', 'Secret Santa', 'Santa')}
+            {link('shared', `Shared with me${sharedCount ? ` (${sharedCount})` : ''}`, `Shared${sharedCount ? ` (${sharedCount})` : ''}`)}
           </nav>
         )}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexShrink: 0 }}>
         {user ? (
           <>
-            <button onClick={() => onTab('account')} className="festive-btn-secondary" style={{ padding: '5px 12px', fontSize: '0.8rem', background: tab === 'account' ? 'rgba(165, 180, 252, 0.16)' : undefined }}>
-              <span className="accountbar-name" style={{ maxWidth: '110px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</span>
-              <span className="lbl-short">⚙️</span><span className="lbl-long">⚙️</span>
+            <button onClick={() => onTab('account')} style={{ ...quiet, color: tab === 'account' ? 'var(--ink)' : 'var(--muted)', fontWeight: tab === 'account' ? 600 : 400 }}>
+              <span className="lbl-long" style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'inline-block', verticalAlign: 'bottom' }}>{user.name}</span>
             </button>
-            <button onClick={onSignOut} className="festive-btn-secondary" style={{ padding: '5px 12px', fontSize: '0.78rem' }}>Sign out</button>
+            <button onClick={onSignOut} style={quiet}>Sign out</button>
           </>
         ) : (
           <>
-            <button onClick={onLogIn} className={authMode === 'login' ? 'festive-btn-primary' : 'festive-btn-secondary'} style={{ padding: '7px 16px', fontSize: '0.85rem' }}>Log In</button>
-            <button onClick={onSignUp} className={authMode === 'login' ? 'festive-btn-secondary' : 'festive-btn-primary'} style={{ padding: '7px 16px', fontSize: '0.85rem' }}>Sign Up</button>
+            <button onClick={onLogIn} style={{ ...quiet, color: authMode === 'login' ? 'var(--ink)' : 'var(--ink-soft)', fontWeight: 500 }}>Log in</button>
+            <button onClick={onSignUp} className="festive-btn-primary" style={{ padding: '7px 14px', fontSize: '0.88rem' }}>Sign up</button>
           </>
         )}
       </div>

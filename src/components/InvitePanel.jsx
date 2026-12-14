@@ -35,9 +35,9 @@ export default function InvitePanel({ inviteCode, ownerName, onRotate }) {
   };
 
   return (
-    <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-      <div style={{ fontSize: '0.9rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '4px' }}>Invite people to your wishlist</div>
-      <p style={{ color: '#94a3b8', fontSize: '0.82rem', margin: '0 0 10px' }}>
+    <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid var(--line)' }}>
+      <div style={{ fontSize: '0.9rem', color: 'var(--ink-soft)', fontWeight: 600, marginBottom: '4px' }}>Invite people to your wishlist</div>
+      <p style={{ color: 'var(--muted)', fontSize: '0.82rem', margin: '0 0 10px' }}>
         Send this link. When they open it, your wishlist is saved under “Shared with me” on their account, so they never need the link again.
       </p>
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -49,7 +49,7 @@ export default function InvitePanel({ inviteCode, ownerName, onRotate }) {
           <button onClick={share} className="festive-btn-secondary" style={{ padding: '10px 16px' }}><Share2 style={{ width: '16px', height: '16px' }} /> Share</button>
         )}
       </div>
-      <button onClick={rotate} disabled={busy} style={{ marginTop: '10px', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: 0 }}>
+      <button onClick={rotate} disabled={busy} style={{ marginTop: '10px', background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: 0 }}>
         <RefreshCw style={{ width: '13px', height: '13px' }} /> Make a new link
       </button>
     </div>

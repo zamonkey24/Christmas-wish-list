@@ -26,9 +26,9 @@ export default function AccountPage({ me, onChanged, onSignOut }) {
           <h1 style={{ fontSize: '1.5rem', margin: '0 0 18px' }} className="gold-gradient-text">Your account</h1>
           <Field label="Name"><input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required style={inputStyle} /></Field>
           <Field label="Email"><input value={me.user.login} readOnly style={{ ...inputStyle, opacity: 0.7 }} /></Field>
-          <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', margin: '4px 0 18px', color: '#cbd5e1', fontSize: '0.9rem', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', margin: '4px 0 18px', color: 'var(--ink-soft)', fontSize: '0.9rem', cursor: 'pointer' }}>
             <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} style={{ marginTop: '3px', width: '16px', height: '16px' }} />
-            <span>Email me gift ideas and GiftBloom updates <span style={{ color: '#94a3b8' }}>(you can turn this off any time, or use the unsubscribe link in any email)</span></span>
+            <span>Email me gift ideas and GiftBloom updates <span style={{ color: 'var(--muted)' }}>(you can turn this off any time, or use the unsubscribe link in any email)</span></span>
           </label>
           {msg && <div style={{ marginBottom: '12px' }}><Notice tone={msg.ok ? 'info' : 'error'}>{msg.text}</Notice></div>}
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -64,7 +64,7 @@ function Announcements() {
   return (
     <section className="glass-card" style={{ padding: '26px' }}>
       <h2 style={{ fontSize: '1.2rem', margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px' }}><Mail style={{ width: '20px', height: '20px' }} /> Send an update</h2>
-      <p style={{ color: '#94a3b8', fontSize: '0.88rem', margin: '0 0 14px' }}>
+      <p style={{ color: 'var(--muted)', fontSize: '0.88rem', margin: '0 0 14px' }}>
         {stats ? `${stats.subscribers} ${stats.subscribers === 1 ? 'person has' : 'people have'} chosen to get updates.` : 'Loading…'} Only they get it, and every email has an unsubscribe link.
       </p>
       {stats && !stats.emailEnabled && <div style={{ marginBottom: '12px' }}><Notice tone="error">Email is not set up on this site yet (see the setup notes), so nothing can be sent.</Notice></div>}
@@ -78,7 +78,7 @@ function Announcements() {
           <button onClick={() => setConfirming(true)} disabled={busy || !subject || !message || !stats?.subscribers} className="festive-btn-primary" style={{ padding: '10px 18px' }}><Send style={{ width: '15px', height: '15px' }} /> Send to everyone who opted in</button>
         </div>
       ) : (
-        <div style={{ background: 'rgba(251, 191, 36, 0.1)', border: '1px solid rgba(251, 191, 36, 0.4)', borderRadius: '12px', padding: '14px' }}>
+        <div style={{ background: 'color-mix(in srgb, var(--accent) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)', borderRadius: '12px', padding: '14px' }}>
           <div style={{ fontWeight: 700, marginBottom: '10px' }}>Send “{subject}” to {stats?.subscribers} {stats?.subscribers === 1 ? 'person' : 'people'}? This can’t be undone.</div>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button onClick={() => setConfirming(false)} className="festive-btn-secondary" style={{ padding: '8px 16px' }}>Cancel</button>

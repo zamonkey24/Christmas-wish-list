@@ -1,20 +1,20 @@
 // Gift matching for the quiz. Budget fit comes first; interests and style break ties.
 
 export const INTERESTS = [
-  { id: 'hair', hot: true, label: '💇 Hair care & styling' },
-  { id: 'skin', hot: true, label: '🧴 Skincare & body care' },
-  { id: 'fragrance', hot: true, label: '🌲 Cologne & fragrance' },
-  { id: 'outdoors', label: '🚲 Bikes & outdoors' },
-  { id: 'tech', label: '⚡ Tech & gadgets' },
-  { id: 'fun', label: '🎉 Fun, games & family stuff' },
-  { id: 'giftcard', label: '💳 A gift card is fine' }
+  { id: 'hair', hot: true, label: 'Hair care & styling' },
+  { id: 'skin', hot: true, label: 'Skincare & body care' },
+  { id: 'fragrance', hot: true, label: 'Cologne & fragrance' },
+  { id: 'outdoors', label: 'Bikes & outdoors' },
+  { id: 'tech', label: 'Tech & gadgets' },
+  { id: 'fun', label: 'Fun, games & family stuff' },
+  { id: 'giftcard', label: 'A gift card is fine' }
 ];
 
 export const STYLES = [
-  { id: 'any', label: '🎲 No preference', desc: 'Anything that fits.' },
-  { id: 'practical', label: '🧼 Practical', desc: 'Something to use every day.' },
-  { id: 'luxury', label: '💎 A special treat', desc: 'Something nicer than usual.' },
-  { id: 'fun', label: '🎮 Fun & exciting', desc: 'Something to play with or show off.' }
+  { id: 'any', label: 'No preference', desc: 'Anything that fits.' },
+  { id: 'practical', label: 'Practical', desc: 'Something to use every day.' },
+  { id: 'luxury', label: 'A special treat', desc: 'Something nicer than usual.' },
+  { id: 'fun', label: 'Fun & exciting', desc: 'Something to play with or show off.' }
 ];
 
 const CATEGORY_TAGS = {

@@ -138,7 +138,7 @@ export default function AdminWishlist({
         const importedData = JSON.parse(event.target.result);
         if (Array.isArray(importedData)) {
           onImportWishlist(importedData);
-          alert('Wishlist imported successfully! 🎉');
+          alert('Wishlist imported successfully!');
         }
       } catch (err) {
         alert('Invalid JSON file format.');
@@ -161,13 +161,13 @@ export default function AdminWishlist({
     <div style={{ maxWidth: '1000px', margin: '30px auto', padding: '0 20px' }}>
       
       {/* Admin Header */}
-      <div className="glass-card" style={{ padding: '28px', marginBottom: '28px', background: 'radial-gradient(circle at top right, rgba(251, 191, 36, 0.1) 0%, rgba(15, 23, 42, 0.85) 100%)' }}>
+      <div className="glass-card" style={{ padding: '28px', marginBottom: '28px', background: 'var(--surface)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <h2 style={{ fontSize: '1.8rem', margin: 0 }} className="gold-gradient-text">
               {theme.adminTitle}
             </h2>
-            <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginTop: '4px' }}>
+            <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '4px' }}>
               Add, edit, or customize all items on your holiday wishlist.
             </p>
           </div>
@@ -182,7 +182,7 @@ export default function AdminWishlist({
               Import JSON
               <input type="file" accept=".json" onChange={handleImportJSON} style={{ display: 'none' }} />
             </label>
-            <button onClick={onResetClaims} className="festive-btn-secondary" style={{ fontSize: '0.85rem', padding: '8px 14px', color: '#f43f5e' }}>
+            <button onClick={onResetClaims} className="festive-btn-secondary" style={{ fontSize: '0.85rem', padding: '8px 14px', color: 'var(--bad)' }}>
               <RefreshCw style={{ width: '16px', height: '16px' }} />
               Reset All Claims
             </button>
@@ -190,15 +190,15 @@ export default function AdminWishlist({
         </div>
 
         {/* Owner Profile Setting */}
-        <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <User style={{ width: '20px', height: '20px', color: '#fbbf24' }} />
-          <span style={{ fontSize: '0.9rem', color: '#cbd5e1', fontWeight: 600 }}>Wishlist Owner Name:</span>
+        <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <User style={{ width: '20px', height: '20px', color: 'var(--accent)' }} />
+          <span style={{ fontSize: '0.9rem', color: 'var(--ink-soft)', fontWeight: 600 }}>Wishlist Owner Name:</span>
           <input 
             type="text"
             placeholder="e.g. Arav"
             value={tempOwnerName}
             onChange={(e) => setTempOwnerName(e.target.value)}
-            style={{ padding: '6px 12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff', fontSize: '0.9rem', outline: 'none' }}
+            style={{ padding: '6px 12px', borderRadius: '8px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)', fontSize: '0.9rem', outline: 'none' }}
           />
           <button 
             onClick={() => onUpdateOwnerName(tempOwnerName)}
@@ -211,8 +211,8 @@ export default function AdminWishlist({
         </div>
 
         {/* Site Theme */}
-        <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-          <div style={{ fontSize: '0.9rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '10px' }}>Site Background & Theme (updates for everyone):</div>
+        <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid var(--line)' }}>
+          <div style={{ fontSize: '0.9rem', color: 'var(--ink-soft)', fontWeight: 600, marginBottom: '10px' }}>Site Background & Theme (updates for everyone):</div>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             {Object.values(THEMES).map(t => {
               const active = themeId === t.id;
@@ -221,12 +221,12 @@ export default function AdminWishlist({
                   key={t.id}
                   type="button"
                   onClick={() => onChangeTheme(t.id)}
-                  style={{ flex: '1 1 220px', display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '14px', cursor: 'pointer', textAlign: 'left', color: '#f8fafc', background: active ? 'rgba(251, 191, 36, 0.14)' : 'rgba(255, 255, 255, 0.04)', border: active ? '2px solid #fbbf24' : '1px solid rgba(255, 255, 255, 0.12)' }}
+                  style={{ flex: '1 1 220px', display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '14px', cursor: 'pointer', textAlign: 'left', color: 'var(--ink)', background: active ? 'color-mix(in srgb, var(--accent) 14%, transparent)' : 'var(--tint)', border: active ? '2px solid var(--accent)' : '1px solid var(--line)' }}
                 >
                   <t.Logo size={34} />
                   <span>
                     <strong style={{ display: 'block', fontSize: '1rem' }}>{t.emoji} {t.name}{active ? ' (live)' : ''}</strong>
-                    <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
                       {t.blurb}
                     </span>
                   </span>
@@ -245,26 +245,26 @@ export default function AdminWishlist({
 
       {/* Add / Edit Form */}
       {showAddForm && (
-        <form onSubmit={handleSaveItem} className="glass-card animate-fade-in" style={{ padding: '28px', marginBottom: '32px', border: '1px solid rgba(251, 191, 36, 0.4)' }}>
-          <h3 style={{ fontSize: '1.3rem', color: '#fbbf24', marginBottom: '20px' }}>
-            {editingItemId ? 'Edit Wishlist Item ✏️' : 'Add New Wishlist Item 🎁'}
+        <form onSubmit={handleSaveItem} className="glass-card animate-fade-in" style={{ padding: '28px', marginBottom: '32px', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)' }}>
+          <h3 style={{ fontSize: '1.3rem', color: 'var(--accent)', marginBottom: '20px' }}>
+            {editingItemId ? 'Edit Wishlist Item' : 'Add New Wishlist Item'}
           </h3>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>Item Title *</label>
-              <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Wireless Headphones" style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff' }} />
+              <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>Item Title *</label>
+              <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Wireless Headphones" style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>Price ($) *</label>
-              <input type="number" required min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 45" style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff' }} />
+              <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>Price ($) *</label>
+              <input type="number" required min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 45" style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>Category</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', background: '#0f172a', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff' }}>
-                <option value="Family">Family 👨‍👩‍👧</option>
+              <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>Category</label>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
+                <option value="Family">Family</option>
                 <option value="Tech & Gadgets">Tech & Gadgets</option>
                 <option value="Cozy & Home">Cozy & Home</option>
                 <option value="Fun & Games">Fun & Games</option>
@@ -275,50 +275,50 @@ export default function AdminWishlist({
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>Priority Badge</label>
-              <select value={priority} onChange={(e) => setPriority(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', background: '#0f172a', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff' }}>
-                <option value="Must Have 🌟">Must Have 🌟</option>
-                <option value="High Wish ❤️">High Wish ❤️</option>
-                <option value="Fun Gift 🎁">Fun Gift 🎁</option>
+              <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>Priority Badge</label>
+              <select value={priority} onChange={(e) => setPriority(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
+                <option value="Must Have 🌟">Must Have</option>
+                <option value="High Wish ❤️">High Wish</option>
+                <option value="Fun Gift 🎁">Fun Gift</option>
               </select>
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>Closeness Tier Required</label>
-              <select value={closenessRequired} onChange={(e) => setClosenessRequired(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', background: '#0f172a', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff' }}>
-                <option value="casual">Classmate / Distant Relative 🎒</option>
-                <option value="friend">Good Friend / Cousin 🌟</option>
-                <option value="close">Best Friend / Sibling / Parent ❤️</option>
-                <option value="absurd">Parents, or people willing to pay an absurd price 💸</option>
+              <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>Closeness Tier Required</label>
+              <select value={closenessRequired} onChange={(e) => setClosenessRequired(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
+                <option value="casual">Classmate / Distant Relative</option>
+                <option value="friend">Good Friend / Cousin</option>
+                <option value="close">Best Friend / Sibling / Parent</option>
+                <option value="absurd">Parents, or people willing to pay an absurd price</option>
               </select>
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>Product Store URL</label>
-              <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://amazon.com/dp/..." style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff' }} />
+              <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>Product Store URL</label>
+              <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://amazon.com/dp/..." style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
             </div>
           </div>
 
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>Image URL (Unsplash or direct image link)</label>
-            <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://images.unsplash.com/..." style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff' }} />
+            <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>Image URL (Unsplash or direct image link)</label>
+            <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://images.unsplash.com/..." style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
           </div>
 
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>"Please get..." reminder (optional, shown in a pop-up before the store link opens)</label>
-            <input type="text" value={mustGet} onChange={(e) => setMustGet(e.target.value)} placeholder="e.g. the WHITE one" style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff' }} />
+            <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>"Please get..." reminder (optional, shown in a pop-up before the store link opens)</label>
+            <input type="text" value={mustGet} onChange={(e) => setMustGet(e.target.value)} placeholder="e.g. the WHITE one" style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
           </div>
 
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>Quiz tags (optional, comma separated: hair, skin, fragrance, outdoors, tech, fun, giftcard, practical, luxury)</label>
-            <input type="text" value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder="e.g. skin, luxury" style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff' }} />
+            <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>Quiz tags (optional, comma separated: hair, skin, fragrance, outdoors, tech, fun, giftcard, practical, luxury)</label>
+            <input type="text" value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder="e.g. skin, luxury" style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
           </div>
 
           <div style={{ marginBottom: '24px' }}>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '6px', fontWeight: 600 }}>Description & Preferences (Color/Size)</label>
-            <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Size M in Space Gray color..." style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff', resize: 'none' }} />
+            <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--ink-soft)', marginBottom: '6px', fontWeight: 600 }}>Description & Preferences (Color/Size)</label>
+            <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Size M in Space Gray color..." style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)', resize: 'none' }} />
           </div>
 
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
@@ -336,17 +336,17 @@ export default function AdminWishlist({
       {/* Catalog-style item grid */}
       <div className="glass-card" style={{ padding: '20px', marginBottom: '24px' }}>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '14px' }}>
-          <h3 style={{ fontSize: '1.2rem', color: '#f8fafc', margin: 0, flex: '1 1 200px' }}>
+          <h3 style={{ fontSize: '1.2rem', color: 'var(--ink)', margin: 0, flex: '1 1 200px' }}>
             Master Wishlist ({wishlistItems.length})
           </h3>
           <div style={{ position: 'relative', flex: '1 1 220px' }}>
-            <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', color: '#64748b' }} />
+            <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', color: 'var(--muted)' }} />
             <input
               type="text"
               placeholder="Search items..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ width: '100%', padding: '9px 12px 9px 36px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#fff', fontSize: '0.9rem' }}
+              style={{ width: '100%', padding: '9px 12px 9px 36px', borderRadius: '10px', background: 'var(--tint)', border: '1px solid var(--line)', color: 'var(--ink)', fontSize: '0.9rem' }}
             />
           </div>
         </div>
@@ -362,9 +362,9 @@ export default function AdminWishlist({
                 fontWeight: 600,
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
-                background: selectedCategory === cat ? 'rgba(251, 191, 36, 0.2)' : undefined,
-                color: selectedCategory === cat ? '#fbbf24' : '#cbd5e1',
-                borderColor: selectedCategory === cat ? '#fbbf24' : undefined
+                background: selectedCategory === cat ? 'color-mix(in srgb, var(--accent) 20%, transparent)' : undefined,
+                color: selectedCategory === cat ? 'var(--accent)' : 'var(--ink-soft)',
+                borderColor: selectedCategory === cat ? 'var(--accent)' : undefined
               }}
             >
               {cat}
@@ -374,8 +374,8 @@ export default function AdminWishlist({
       </div>
 
       {visibleItems.length === 0 ? (
-        <div className="glass-card" style={{ padding: '40px 20px', textAlign: 'center', color: '#94a3b8', marginBottom: '24px' }}>
-          <Gift style={{ width: '40px', height: '40px', color: '#64748b', margin: '0 auto 10px' }} />
+        <div className="glass-card" style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--muted)', marginBottom: '24px' }}>
+          <Gift style={{ width: '40px', height: '40px', color: 'var(--muted)', margin: '0 auto 10px' }} />
           No items match.
         </div>
       ) : (
@@ -384,26 +384,26 @@ export default function AdminWishlist({
             <div key={item.id} className="glass-card animate-fade-in" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               <div style={{ height: '170px', position: 'relative', overflow: 'hidden' }}>
                 <img src={item.imageUrl} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                <div style={{ position: 'absolute', top: '10px', left: '10px', background: 'rgba(15, 23, 42, 0.85)', padding: '3px 8px', borderRadius: '6px', color: '#fbbf24', fontSize: '0.75rem', fontWeight: 700 }}>
+                <div style={{ position: 'absolute', top: '10px', left: '10px', background: 'var(--surface)', border: '1px solid var(--line)', padding: '3px 8px', borderRadius: '6px', color: 'var(--ink)', fontSize: '0.75rem', fontWeight: 700 }}>
                   {item.priority}
                 </div>
-                <div style={{ position: 'absolute', top: '10px', right: '10px', background: '#e11d48', color: '#fff', padding: '3px 10px', borderRadius: '6px', fontWeight: 800, fontSize: '0.9rem' }}>
+                <div style={{ position: 'absolute', top: '10px', right: '10px', background: 'var(--bad)', color: '#fff', padding: '3px 10px', borderRadius: '6px', fontWeight: 800, fontSize: '0.9rem' }}>
                   {item.estimated ? '~' : ''}${item.price}
                 </div>
               </div>
 
               <div style={{ padding: '18px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
                 <div>
-                  <span style={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 700, textTransform: 'uppercase' }}>{item.category}</span>
-                  <h3 style={{ fontSize: '1.05rem', margin: '6px 0 8px', color: '#f8fafc', lineHeight: 1.3 }}>{item.title}</h3>
-                  <p style={{ color: '#94a3b8', fontSize: '0.85rem', lineHeight: 1.4, margin: '0 0 10px' }}>{item.description}</p>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--ok)', fontWeight: 700, textTransform: 'uppercase' }}>{item.category}</span>
+                  <h3 style={{ fontSize: '1.05rem', margin: '6px 0 8px', color: 'var(--ink)', lineHeight: 1.3 }}>{item.title}</h3>
+                  <p style={{ color: 'var(--muted)', fontSize: '0.85rem', lineHeight: 1.4, margin: '0 0 10px' }}>{item.description}</p>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', fontSize: '0.75rem' }}>
                     {item.claimed ? (
-                      <span style={{ color: '#10b981', fontWeight: 700 }}>✅ Claimed by {item.claimedBy || theme.secretGifter}</span>
+                      <span style={{ color: 'var(--ok)', fontWeight: 700 }}>Claimed by {item.claimedBy || theme.secretGifter}</span>
                     ) : (
-                      <span style={{ color: '#94a3b8' }}>Available</span>
+                      <span style={{ color: 'var(--muted)' }}>Available</span>
                     )}
-                    {item.mustGet && <span style={{ color: '#fbbf24' }}>⚠️ Please get: {item.mustGet}</span>}
+                    {item.mustGet && <span style={{ color: 'var(--accent)' }}>Please get: {item.mustGet}</span>}
                   </div>
                 </div>
 
@@ -415,7 +415,7 @@ export default function AdminWishlist({
                   <a href={item.url} target="_blank" rel="noopener noreferrer" className="festive-btn-secondary" style={{ padding: '8px 12px', fontSize: '0.85rem', textDecoration: 'none' }} title="Open product link">
                     <ExternalLink style={{ width: '15px', height: '15px' }} />
                   </a>
-                  <button onClick={() => setConfirm({ kind: 'delete', item })} className="festive-btn-secondary" style={{ padding: '8px 12px', fontSize: '0.85rem', color: '#f43f5e' }} title="Delete">
+                  <button onClick={() => setConfirm({ kind: 'delete', item })} className="festive-btn-secondary" style={{ padding: '8px 12px', fontSize: '0.85rem', color: 'var(--bad)' }} title="Delete">
                     <Trash2 style={{ width: '15px', height: '15px' }} />
                   </button>
                 </div>
@@ -429,43 +429,43 @@ export default function AdminWishlist({
       <div className="glass-card" style={{ padding: '20px' }}>
         <button
           onClick={() => setShowTrash(v => !v)}
-          style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'none', border: 'none', color: '#f8fafc', cursor: 'pointer', padding: 0, fontSize: '1.1rem', fontWeight: 700 }}
+          style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'none', border: 'none', color: 'var(--ink)', cursor: 'pointer', padding: 0, fontSize: '1.1rem', fontWeight: 700 }}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <Trash2 style={{ width: '18px', height: '18px', color: '#f43f5e' }} />
+            <Trash2 style={{ width: '18px', height: '18px', color: 'var(--bad)' }} />
             Recently Deleted ({recentlyDeleted.length})
           </span>
-          <span style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 500 }}>{showTrash ? 'Hide' : 'Show'}</span>
+          <span style={{ color: 'var(--muted)', fontSize: '0.85rem', fontWeight: 500 }}>{showTrash ? 'Hide' : 'Show'}</span>
         </button>
 
         {showTrash && (
           <div style={{ marginTop: '16px' }}>
             {recentlyDeleted.length === 0 ? (
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: 0 }}>Nothing deleted recently.</p>
+              <p style={{ color: 'var(--muted)', fontSize: '0.9rem', margin: 0 }}>Nothing deleted recently.</p>
             ) : (
               <>
-                <p style={{ color: '#94a3b8', fontSize: '0.8rem', marginTop: 0 }}>
+                <p style={{ color: 'var(--muted)', fontSize: '0.8rem', marginTop: 0 }}>
                   Deleted items stay here for {trashDays} days so you can bring them back.
                 </p>
                 <div style={{ display: 'grid', gap: '10px' }}>
                   {recentlyDeleted.map(item => (
-                    <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', borderRadius: '12px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', flexWrap: 'wrap' }}>
+                    <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', borderRadius: '12px', background: 'var(--tint)', border: '1px solid var(--line)', flexWrap: 'wrap' }}>
                       <img src={item.imageUrl} alt="" style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover' }} />
                       <div style={{ flex: '1 1 180px', minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, color: '#f8fafc', fontSize: '0.9rem' }}>{item.title}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{item.estimated ? '~' : ''}${item.price} • deleted {timeAgo(item.deletedAt)}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: '0.9rem' }}>{item.title}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{item.estimated ? '~' : ''}${item.price} • deleted {timeAgo(item.deletedAt)}</div>
                       </div>
                       <button onClick={() => onRestoreItem(item.id)} className="festive-btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
                         <Undo2 style={{ width: '14px', height: '14px' }} />
                         Restore
                       </button>
-                      <button onClick={() => setConfirm({ kind: 'purge', item })} className="festive-btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem', color: '#f43f5e' }}>
+                      <button onClick={() => setConfirm({ kind: 'purge', item })} className="festive-btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem', color: 'var(--bad)' }}>
                         Delete forever
                       </button>
                     </div>
                   ))}
                 </div>
-                <button onClick={() => setConfirm({ kind: 'empty' })} className="festive-btn-secondary" style={{ marginTop: '14px', padding: '6px 12px', fontSize: '0.8rem', color: '#f43f5e' }}>
+                <button onClick={() => setConfirm({ kind: 'empty' })} className="festive-btn-secondary" style={{ marginTop: '14px', padding: '6px 12px', fontSize: '0.8rem', color: 'var(--bad)' }}>
                   Empty Recently Deleted
                 </button>
               </>
@@ -478,20 +478,20 @@ export default function AdminWishlist({
       {confirm && (
         <div
           onClick={() => setConfirm(null)}
-          style={{ position: 'fixed', inset: 0, zIndex: 120, background: 'rgba(0, 0, 0, 0.75)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
+          style={{ position: 'fixed', inset: 0, zIndex: 120, background: 'var(--overlay)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="glass-card animate-fade-in"
-            style={{ width: '100%', maxWidth: '400px', padding: '28px', background: '#0f172a', border: '1px solid rgba(244, 63, 94, 0.5)', textAlign: 'center' }}
+            style={{ width: '100%', maxWidth: '400px', padding: '28px', background: 'var(--surface)', border: '1px solid color-mix(in srgb, var(--bad) 50%, transparent)', textAlign: 'center' }}
           >
-            <div style={{ fontSize: '2rem', marginBottom: '8px' }}>🗑️</div>
-            <h3 style={{ fontSize: '1.2rem', color: '#f8fafc', marginBottom: '8px' }}>
+            
+            <h3 style={{ fontSize: '1.2rem', color: 'var(--ink)', marginBottom: '8px' }}>
               {confirm.kind === 'delete' && 'Delete this item?'}
               {confirm.kind === 'purge' && 'Delete forever?'}
               {confirm.kind === 'empty' && 'Empty Recently Deleted?'}
             </h3>
-            <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '22px' }}>
+            <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '22px' }}>
               {confirm.kind === 'delete' && <>"{confirm.item.title}" will move to Recently Deleted, where you can restore it for {trashDays} days.{confirm.item.claimed ? ` It is claimed by ${confirm.item.claimedBy || 'someone'}.` : ''}</>}
               {confirm.kind === 'purge' && <>"{confirm.item.title}" will be gone for good. This can't be undone.</>}
               {confirm.kind === 'empty' && <>All {recentlyDeleted.length} items will be gone for good. This can't be undone.</>}
@@ -509,7 +509,7 @@ export default function AdminWishlist({
                   setConfirm(null);
                 }}
                 className="festive-btn-primary"
-                style={{ flex: 1, background: '#e11d48' }}
+                style={{ flex: 1, background: 'var(--bad)' }}
               >
                 {confirm.kind === 'delete' ? 'Delete' : 'Delete forever'}
               </button>

@@ -10,7 +10,6 @@ import SharedWithMe from './components/SharedWithMe';
 import SecretSanta from './components/SecretSanta';
 import Snowfall from './components/Snowfall';
 import { Notice, Spinner } from './components/ui';
-import { Sparkles } from 'lucide-react';
 import ListView from './ListView';
 import { THEMES, ThemeContext } from './ThemeContext';
 import { api } from './api';
@@ -162,7 +161,7 @@ export default function App() {
 
   const shell = (children) => (
     <ThemeContext.Provider value={themeConfig}>
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative', '--accountbar-h': '46px' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative', '--accountbar-h': '56px' }}>
         <Snowfall variant={themeConfig.particles} />
         <AccountBar
           user={me?.user}
@@ -181,8 +180,8 @@ export default function App() {
         )}
         {children}
         {me && !bloomOpen && (
-          <button onClick={() => setBloomOpen(true)} aria-label="Open Bloom AI" className="festive-btn-primary" style={{ position: 'fixed', right: '18px', bottom: '84px', zIndex: 120, padding: '12px 18px', borderRadius: '9999px', boxShadow: '0 8px 24px rgba(0,0,0,0.45)' }}>
-            <Sparkles style={{ width: '17px', height: '17px' }} /> Bloom AI
+          <button onClick={() => setBloomOpen(true)} aria-label="Open Bloom AI" className="festive-btn-primary" style={{ position: 'fixed', right: '20px', bottom: '84px', zIndex: 120, padding: '11px 18px', borderRadius: '9999px' }}>
+            Ask Bloom
           </button>
         )}
         {me && <BloomAI open={bloomOpen} onClose={() => setBloomOpen(false)} listId={me.myListId} focusListId={open?.listId || ''} onOpenList={(id) => { setTab('shared'); setOpen({ listId: id }); }} />}
@@ -198,7 +197,7 @@ export default function App() {
         <div style={{ maxWidth: '480px', margin: '60px auto', padding: '0 20px' }}>
           <div className="glass-card" style={{ padding: '32px', textAlign: 'center' }}>
             <h1 style={{ fontSize: '1.5rem', margin: '0 0 8px' }} className="gold-gradient-text">{message.title}</h1>
-            <p style={{ color: '#94a3b8', margin: '0 0 20px' }}>{message.text}</p>
+            <p style={{ color: 'var(--muted)', margin: '0 0 20px' }}>{message.text}</p>
             <button className="festive-btn-primary" onClick={() => setMessage(null)}>Go to GiftBloom</button>
           </div>
         </div>

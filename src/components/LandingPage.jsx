@@ -1,102 +1,78 @@
 import React from 'react';
-import { Link2, Sparkles, Share2, Users, Gift, Palette, Smartphone, Lock, ArrowRight, Plus, Search, Bot } from 'lucide-react';
 import { THEMES } from '../ThemeContext';
 
-const FEATURES = [
-  { icon: Link2, title: 'Add gifts from a link', text: 'Paste a link to anything you want. GiftBloom finds the name, photo and price for you.' },
-  { icon: Search, title: 'A gift catalog', text: 'Search and scroll through gifts with their photo, price and link, then add any of them to your wishlist in one tap.' },
-  { icon: Bot, title: 'Bloom AI', text: 'Tell Bloom who the gift is for and your budget. It suggests real gifts from the catalog.' },
-  { icon: Sparkles, title: 'A quiz that picks the gift', text: 'Five quick questions about budget and taste match friends and family to the right gift, never over budget.' },
-  { icon: Share2, title: 'One invite link', text: 'Send a single link. It opens your wishlist, and it is saved to their account so they never need it again.' },
-  { icon: Users, title: 'Shared with me', text: 'Every wishlist you are invited to lives in one tab, like “Arav’s wishlist”, with its own quiz and gifts.' },
-  { icon: Gift, title: 'No double gifts', text: 'Claim a gift so nobody else buys the same thing. The owner can see what has been taken.' },
-  { icon: Palette, title: 'Make it yours', text: 'Pick a look for your wishlist: Classic, Birthday or Christmas. Switch any time.' },
-  { icon: Smartphone, title: 'Works on any phone', text: 'Open it on a phone, tablet or computer. Your changes save automatically.' },
-  { icon: Lock, title: 'Private by invite', text: 'Only people with your link can open your wishlist. You can make a new link whenever you like.' }
-];
-
 const STEPS = [
-  ['1', 'Make your wishlist', 'Create an account and paste in links to the things you want.'],
-  ['2', 'Share your link', 'Send your invite link to friends and family.'],
-  ['3', 'They take the quiz', 'It picks gifts that fit their budget, and they claim one.']
+  ['Make your list', 'Sign up and paste in links to the things you want. The name, photo and price get filled in for you.'],
+  ['Send one link', 'Anyone with your link can open the list. They get saved to their account so they can come back.'],
+  ['They take the quiz', 'A few questions about their budget and your taste, and it picks a gift. They claim it so nobody doubles up.']
 ];
 
-const card = { padding: '22px' };
+const EXTRAS = [
+  ['Catalog', 'Browse a few hundred gift ideas and add any of them to your list in a tap.'],
+  ['Bloom', 'A chat assistant that suggests things for your list, searches the web, and adds any link you paste.'],
+  ['Secret Santa', 'Draw names for a group. Everyone only sees the person they drew.']
+];
 
 // The public home page, for visitors who are not logged in.
 export default function LandingPage({ onSignUp, onLogIn }) {
+  const h2 = { fontSize: '1.5rem', margin: '0 0 18px' };
   return (
     <main style={{ flex: 1, position: 'relative', zIndex: 10 }}>
-      <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '40px 20px 70px' }}>
+      <div style={{ maxWidth: '980px', margin: '0 auto', padding: '72px 24px 40px' }}>
 
-        {/* Hero / welcome */}
-        <section className="glass-card animate-fade-in" style={{ padding: '44px 32px', textAlign: 'center', marginBottom: '26px' }}>
-            <>
-              <h1 style={{ fontSize: 'clamp(2rem, 6vw, 3.2rem)', lineHeight: 1.1, margin: '0 auto 14px', maxWidth: '760px' }} className="gold-gradient-text">
-                A wishlist your friends can actually shop from
-              </h1>
-              <p style={{ color: '#cbd5e1', fontSize: '1.1rem', maxWidth: '620px', margin: '0 auto 26px', lineHeight: 1.55 }}>
-                Make your own wishlist, share one link, and let a quick quiz help friends and family pick the perfect gift.
-              </p>
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                <button onClick={onSignUp} className="festive-btn-primary" style={{ padding: '14px 28px', fontSize: '1rem' }}>Get started free <ArrowRight style={{ width: '18px', height: '18px' }} /></button>
-                <button onClick={onLogIn} className="festive-btn-secondary" style={{ padding: '14px 28px', fontSize: '1rem' }}>Log In</button>
-              </div>
-            </>
+        <section style={{ maxWidth: '640px', marginBottom: '72px' }}>
+          <p className="eyebrow" style={{ marginBottom: '14px' }}>Wishlists for people who hate guessing</p>
+          <h1 style={{ fontSize: 'clamp(2.2rem, 6vw, 3.4rem)', lineHeight: 1.08, margin: '0 0 20px' }}>
+            Tell people what you want, without the awkward texts.
+          </h1>
+          <p style={{ color: 'var(--ink-soft)', fontSize: '1.1rem', lineHeight: 1.6, margin: '0 0 28px' }}>
+            GiftBloom is a wishlist you share with one link. Friends and family answer a few questions and get a suggestion that fits their budget, then claim it so you don't get two of the same thing.
+          </p>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <button onClick={onSignUp} className="festive-btn-primary" style={{ padding: '12px 22px', fontSize: '1rem' }}>Make my wishlist</button>
+            <button onClick={onLogIn} style={{ background: 'none', border: 'none', color: 'var(--ink)', fontWeight: 500, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '4px', fontSize: '1rem' }}>I already have one</button>
+          </div>
         </section>
 
-        {/* Dashboard of features */}
-        <h2 style={{ fontSize: '1.3rem', margin: '34px 4px 14px', color: '#e2e8f0' }}>What you get</h2>
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="glass-card" style={card}>
-              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(129, 140, 248, 0.16)', color: '#a5b4fc', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
-                <Icon style={{ width: '22px', height: '22px' }} />
-              </div>
-              <h3 style={{ fontSize: '1.05rem', margin: '0 0 6px', color: '#f8fafc' }}>{title}</h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.5, margin: 0 }}>{text}</p>
-            </div>
-          ))}
+        <section style={{ marginBottom: '64px' }}>
+          <h2 style={h2}>How it works</h2>
+          <ol style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0', borderTop: '1px solid var(--line)' }}>
+            {STEPS.map(([title, text], i) => (
+              <li key={title} style={{ padding: '22px 24px 22px 0', borderBottom: '1px solid var(--line)' }}>
+                <div className="font-heading" style={{ color: 'var(--accent)', fontSize: '1.4rem', marginBottom: '6px' }}>{i + 1}.</div>
+                <h3 style={{ fontSize: '1.1rem', margin: '0 0 6px' }}>{title}</h3>
+                <p style={{ color: 'var(--ink-soft)', fontSize: '0.95rem', lineHeight: 1.55 }}>{text}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        {/* How it works */}
-        <h2 style={{ fontSize: '1.3rem', margin: '40px 4px 14px', color: '#e2e8f0' }}>How it works</h2>
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-          {STEPS.map(([n, title, text]) => (
-            <div key={n} className="glass-card" style={{ ...card, display: 'flex', gap: '14px' }}>
-              <div style={{ flexShrink: 0, width: '36px', height: '36px', borderRadius: '50%', background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-color)', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{n}</div>
-              <div>
-                <h3 style={{ fontSize: '1.02rem', margin: '0 0 4px', color: '#f8fafc' }}>{title}</h3>
-                <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.5, margin: 0 }}>{text}</p>
-              </div>
-            </div>
-          ))}
+        <section style={{ marginBottom: '64px' }}>
+          <h2 style={h2}>Also in there</h2>
+          <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(110px, 160px) 1fr', gap: '14px 24px', maxWidth: '720px' }}>
+            {EXTRAS.map(([name, text]) => (
+              <React.Fragment key={name}>
+                <dt style={{ fontWeight: 600 }}>{name}</dt>
+                <dd style={{ color: 'var(--ink-soft)' }}>{text}</dd>
+              </React.Fragment>
+            ))}
+          </dl>
         </section>
 
-        {/* Looks */}
-        <h2 style={{ fontSize: '1.3rem', margin: '40px 4px 14px', color: '#e2e8f0' }}>Pick a look</h2>
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-          {Object.values(THEMES).map(t => (
-            <div key={t.id} className="glass-card" style={{ ...card, display: 'flex', gap: '14px', alignItems: 'center' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: t.id === 'birthday' ? 'linear-gradient(135deg,#fffef9,#efe5c8)' : t.id === 'christmas' ? 'linear-gradient(135deg,#dc2626,#166534)' : 'linear-gradient(135deg,#1e293b,#4f46e5)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(255,255,255,0.2)' }}><t.Logo size={30} /></div>
-              <div>
-                <div style={{ fontWeight: 800, color: '#f8fafc' }}>{t.name}</div>
-                <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>{t.blurb}</div>
+        <section style={{ marginBottom: '56px' }}>
+          <h2 style={h2}>Pick a look for your list</h2>
+          <div style={{ display: 'flex', gap: '28px', flexWrap: 'wrap' }}>
+            {Object.values(THEMES).map(t => (
+              <div key={t.id} data-theme={t.id} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span style={{ color: t.id === 'christmas' ? '#9b2c24' : t.id === 'birthday' ? '#8a5a12' : '#1f5c4d', display: 'inline-flex' }}><t.Logo size={26} /></span>
+                <span><strong>{t.name}</strong> <span style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>{t.blurb}</span></span>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </section>
-
-        {(
-          <section className="glass-card" style={{ padding: '30px', textAlign: 'center', marginTop: '34px' }}>
-            <h2 style={{ fontSize: '1.5rem', margin: '0 0 8px' }} className="gold-gradient-text">Ready to make yours?</h2>
-            <p style={{ color: '#94a3b8', margin: '0 0 18px' }}>It takes about a minute.</p>
-            <button onClick={onSignUp} className="festive-btn-primary" style={{ padding: '13px 26px' }}><Plus style={{ width: '18px', height: '18px' }} /> Create my wishlist</button>
-          </section>
-        )}
       </div>
-      <footer style={{ padding: '22px', textAlign: 'center', color: '#64748b', fontSize: '0.85rem', borderTop: '1px solid rgba(255,255,255,0.05)', background: 'var(--footer-bg)' }}>
-        <strong>GiftBloom</strong> • Wishlists made easy
+      <footer style={{ padding: '24px', color: 'var(--muted)', fontSize: '0.85rem', borderTop: '1px solid var(--line)', textAlign: 'center' }}>
+        GiftBloom
       </footer>
     </main>
   );

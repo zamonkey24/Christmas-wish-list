@@ -42,8 +42,8 @@ export default function SecretSanta({ initialCode = '', onConsumed, onOpenList, 
     <main style={{ flex: 1, position: 'relative', zIndex: 10 }}>
       <div style={{ maxWidth: '760px', margin: '0 auto', padding: '32px 20px 60px' }}>
         <div className="glass-card" style={card}>
-          <h2 style={{ fontSize: '1.6rem', margin: '0 0 6px' }} className="gold-gradient-text">🎅 Secret Santa</h2>
-          <p style={{ color: '#94a3b8', fontSize: '0.92rem', margin: 0 }}>
+          <h2 style={{ fontSize: '1.6rem', margin: '0 0 6px' }} className="gold-gradient-text">Secret Santa</h2>
+          <p style={{ color: 'var(--muted)', fontSize: '0.92rem', margin: 0 }}>
             Make a group, share the code, then draw names. Everyone sees only the person they drew, and can open that person's wishlist to pick a gift.
           </p>
         </div>
@@ -52,44 +52,44 @@ export default function SecretSanta({ initialCode = '', onConsumed, onOpenList, 
         {current ? (
           <div className="glass-card" style={card}>
             <button onClick={() => setCurrent(null)} className="festive-btn-secondary" style={{ padding: '4px 12px', fontSize: '0.8rem', marginBottom: '12px' }}>← All groups</button>
-            <h3 style={{ margin: '0 0 4px', fontSize: '1.3rem', color: '#f8fafc' }}>{current.name}</h3>
-            <div style={{ color: '#94a3b8', fontSize: '0.88rem', marginBottom: '14px' }}>
+            <h3 style={{ margin: '0 0 4px', fontSize: '1.3rem', color: 'var(--ink)' }}>{current.name}</h3>
+            <div style={{ color: 'var(--muted)', fontSize: '0.88rem', marginBottom: '14px' }}>
               {current.budget ? `Budget about $${current.budget}` : 'No budget set'}{current.date ? ` · Gifts on ${current.date}` : ''}
             </div>
 
             {current.drawn ? (
-              <div style={{ padding: '18px', borderRadius: '14px', background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.4)', textAlign: 'center', marginBottom: '16px' }}>
+              <div style={{ padding: '18px', borderRadius: '14px', background: 'color-mix(in srgb, var(--accent) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)', textAlign: 'center', marginBottom: '16px' }}>
                 {revealed && current.youGive ? (
                   <>
-                    <div style={{ color: '#cbd5e1', fontSize: '0.9rem' }}>You are Secret Santa for</div>
-                    <div style={{ fontSize: '1.7rem', fontWeight: 800, color: '#fbbf24', margin: '4px 0 12px' }}>🎁 {current.youGive.name}</div>
+                    <div style={{ color: 'var(--ink-soft)', fontSize: '0.9rem' }}>You are Secret Santa for</div>
+                    <div style={{ fontSize: '1.7rem', fontWeight: 800, color: 'var(--accent)', margin: '4px 0 12px' }}>{current.youGive.name}</div>
                     <button className="festive-btn-primary" onClick={() => onOpenList(current.youGive.listId)}>See {current.youGive.name}'s wishlist</button>
-                    <div style={{ color: '#94a3b8', fontSize: '0.78rem', marginTop: '10px' }}>Keep it secret! Claiming a gift there tells other givers it is covered.</div>
+                    <div style={{ color: 'var(--muted)', fontSize: '0.78rem', marginTop: '10px' }}>Keep it secret! Claiming a gift there tells other givers it is covered.</div>
                   </>
                 ) : (
                   <>
-                    <div style={{ color: '#cbd5e1', marginBottom: '10px' }}>Names are drawn. Make sure nobody is looking over your shoulder!</div>
+                    <div style={{ color: 'var(--ink-soft)', marginBottom: '10px' }}>Names are drawn. Make sure nobody is looking over your shoulder!</div>
                     <button className="festive-btn-primary" onClick={() => setRevealed(true)}>Reveal who I got</button>
                   </>
                 )}
               </div>
             ) : (
               <div style={{ marginBottom: '16px' }}>
-                <div style={{ color: '#cbd5e1', fontSize: '0.9rem', marginBottom: '8px' }}>Share this code (or link) so people can join:</div>
+                <div style={{ color: 'var(--ink-soft)', fontSize: '0.9rem', marginBottom: '8px' }}>Share this code (or link) so people can join:</div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <strong style={{ fontSize: '1.4rem', letterSpacing: '0.12em', color: '#fbbf24' }}>{current.code}</strong>
+                  <strong style={{ fontSize: '1.4rem', letterSpacing: '0.12em', color: 'var(--accent)' }}>{current.code}</strong>
                   <button className="festive-btn-secondary" style={{ padding: '5px 12px', fontSize: '0.8rem' }} onClick={() => navigator.clipboard?.writeText(shareLink).then(() => setError(''), () => {})}>Copy invite link</button>
                 </div>
               </div>
             )}
 
-            <div style={{ color: '#cbd5e1', fontSize: '0.9rem', marginBottom: '6px' }}>{current.members.length} {current.members.length === 1 ? 'person' : 'people'} in this group</div>
+            <div style={{ color: 'var(--ink-soft)', fontSize: '0.9rem', marginBottom: '6px' }}>{current.members.length} {current.members.length === 1 ? 'person' : 'people'} in this group</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
-              {current.members.map((m, i) => <span key={i} className="glass-pill" style={{ padding: '5px 12px', fontSize: '0.85rem', color: '#e2e8f0' }}>{m.name}{m.you ? ' (you)' : ''}{m.organizer ? ' ⭐' : ''}</span>)}
+              {current.members.map((m, i) => <span key={i} className="glass-pill" style={{ padding: '5px 12px', fontSize: '0.85rem', color: 'var(--ink-soft)' }}>{m.name}{m.you ? ' (you)' : ''}{m.organizer ? '' : ''}</span>)}
             </div>
 
             {!current.drawn && current.isOrganizer && (
-              <button className="festive-btn-primary" disabled={busy || !current.canDraw} onClick={draw}>{current.canDraw ? '🎲 Draw names' : 'Need at least 3 people to draw'}</button>
+              <button className="festive-btn-primary" disabled={busy || !current.canDraw} onClick={draw}>{current.canDraw ? 'Draw names' : 'Need at least 3 people to draw'}</button>
             )}
             {!current.drawn && !current.isOrganizer && <button className="festive-btn-secondary" onClick={leave} disabled={busy}>Leave group</button>}
             {current.isOrganizer && <button className="festive-btn-secondary" onClick={remove} disabled={busy} style={{ marginLeft: current.drawn ? 0 : '10px' }}>Delete group</button>}
@@ -98,12 +98,12 @@ export default function SecretSanta({ initialCode = '', onConsumed, onOpenList, 
           <>
             {groups.length > 0 && (
               <div className="glass-card" style={card}>
-                <h3 style={{ margin: '0 0 12px', color: '#f8fafc' }}>Your groups</h3>
+                <h3 style={{ margin: '0 0 12px', color: 'var(--ink)' }}>Your groups</h3>
                 <div style={{ display: 'grid', gap: '10px' }}>
                   {groups.map(g => (
-                    <button key={g.id} onClick={() => open(g.id)} className="glass-pill" style={{ padding: '12px 16px', textAlign: 'left', cursor: 'pointer', color: '#e2e8f0', display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+                    <button key={g.id} onClick={() => open(g.id)} className="glass-pill" style={{ padding: '12px 16px', textAlign: 'left', cursor: 'pointer', color: 'var(--ink-soft)', display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
                       <strong>{g.name}</strong>
-                      <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>{g.members} {g.members === 1 ? 'person' : 'people'} · {g.drawn ? 'names drawn' : 'waiting to draw'}</span>
+                      <span style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>{g.members} {g.members === 1 ? 'person' : 'people'} · {g.drawn ? 'names drawn' : 'waiting to draw'}</span>
                     </button>
                   ))}
                 </div>
@@ -111,7 +111,7 @@ export default function SecretSanta({ initialCode = '', onConsumed, onOpenList, 
             )}
 
             <form onSubmit={create} className="glass-card" style={card}>
-              <h3 style={{ margin: '0 0 12px', color: '#f8fafc' }}>Start a group</h3>
+              <h3 style={{ margin: '0 0 12px', color: 'var(--ink)' }}>Start a group</h3>
               <div style={{ display: 'grid', gap: '10px' }}>
                 <input style={inputStyle} placeholder="Group name (like Family Christmas)" aria-label="Group name" value={form.name} maxLength={50} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -123,7 +123,7 @@ export default function SecretSanta({ initialCode = '', onConsumed, onOpenList, 
             </form>
 
             <form onSubmit={join} className="glass-card" style={card}>
-              <h3 style={{ margin: '0 0 12px', color: '#f8fafc' }}>Join with a code</h3>
+              <h3 style={{ margin: '0 0 12px', color: 'var(--ink)' }}>Join with a code</h3>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 <input style={{ ...inputStyle, flex: 1, minWidth: '160px', textTransform: 'uppercase' }} placeholder="6-letter code" aria-label="Secret Santa code" value={code} maxLength={20} onChange={(e) => setCode(e.target.value)} />
                 <button className="festive-btn-primary" disabled={busy || !code.trim()}>Join</button>

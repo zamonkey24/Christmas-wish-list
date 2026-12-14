@@ -29,9 +29,9 @@ export default function LegacyImport({ onImported, compact = false }) {
   };
 
   return (
-    <div className="glass-card" style={{ padding: '18px', marginTop: compact ? 0 : '18px', marginBottom: compact ? '24px' : 0, border: '1px solid rgba(16, 185, 129, 0.4)', textAlign: 'left' }}>
-      <div style={{ fontWeight: 800, color: '#6ee7b7', marginBottom: '4px' }}>📦 The original wishlist is waiting for you</div>
-      <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 10px' }}>
+    <div className="glass-card" style={{ padding: '18px', marginTop: compact ? 0 : '18px', marginBottom: compact ? '24px' : 0, border: '1px solid color-mix(in srgb, var(--ok) 40%, transparent)', textAlign: 'left' }}>
+      <div style={{ fontWeight: 800, color: '#6ee7b7', marginBottom: '4px' }}>The original wishlist is waiting for you</div>
+      <p style={{ color: 'var(--muted)', fontSize: '0.85rem', margin: '0 0 10px' }}>
         The wishlist that existed before accounts (all its gifts, photos and who claimed what) can be moved into this account once. It replaces the gifts in this list.
       </p>
       {!showForm ? (

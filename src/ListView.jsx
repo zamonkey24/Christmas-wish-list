@@ -218,7 +218,7 @@ export default function ListView({ listId, code, onTheme }) {
       <div style={{ maxWidth: '520px', margin: '60px auto', padding: '0 20px' }}>
         <div className="glass-card" style={{ padding: '30px', textAlign: 'center' }}>
           <h2 style={{ marginBottom: '8px' }}>We couldn’t open that wishlist</h2>
-          <p style={{ color: '#94a3b8', marginBottom: '16px' }}>{error}</p>
+          <p style={{ color: 'var(--muted)', marginBottom: '16px' }}>{error}</p>
           <button className="festive-btn-primary" onClick={() => window.location.assign('/')}>Go home</button>
         </div>
       </div>
@@ -242,11 +242,11 @@ export default function ListView({ listId, code, onTheme }) {
         {empty && view !== 'admin' && (
           <div style={{ maxWidth: '560px', margin: '60px auto', padding: '0 20px' }}>
             <div className="glass-card animate-fade-in" style={{ padding: '36px', textAlign: 'center' }}>
-              <Gift style={{ width: '48px', height: '48px', color: '#fbbf24', margin: '0 auto 12px' }} />
+              <Gift style={{ width: '48px', height: '48px', color: 'var(--accent)', margin: '0 auto 12px' }} />
               <h2 style={{ fontSize: '1.5rem', marginBottom: '8px' }} className="gold-gradient-text">
                 {isOwner ? 'Your wishlist is empty' : `${ownerName}’s wishlist is empty so far`}
               </h2>
-              <p style={{ color: '#94a3b8', marginBottom: '20px' }}>
+              <p style={{ color: 'var(--muted)', marginBottom: '20px' }}>
                 {isOwner ? 'Paste a link to the first thing you want. We’ll fill in the name, photo and price.' : 'Check back soon. They haven’t added any gifts yet.'}
               </p>
               {isOwner && <button className="festive-btn-primary" onClick={() => setCurrentView('admin')}>Add my first gift</button>}
@@ -303,9 +303,9 @@ export default function ListView({ listId, code, onTheme }) {
         )}
       </main>
 
-      <footer style={{ position: 'relative', zIndex: 10, padding: '24px', textAlign: 'center', color: '#64748b', fontSize: '0.85rem', borderTop: '1px solid rgba(255, 255, 255, 0.05)', background: 'var(--footer-bg)' }}>
+      <footer style={{ position: 'relative', zIndex: 10, padding: '24px', textAlign: 'center', color: 'var(--muted)', fontSize: '0.85rem', borderTop: '1px solid var(--line)', background: 'var(--footer-bg)' }}>
         <p style={{ margin: 0 }}>
-          {theme.emoji} <strong>{ownerName}'s {theme.footer}</strong> • Made with GiftBloom
+          {ownerName}'s {theme.footer} · made with GiftBloom
         </p>
         {theme.id === 'birthday' && (
           <p style={{ margin: '6px 0 0', fontSize: '0.75rem', opacity: 0.8 }}>

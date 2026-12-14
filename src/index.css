@@ -1,93 +1,57 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap');
 
-/* Themes: Christmas is the default; the Birthday theme is set with data-theme="birthday" on <html>. */
+/*
+  Look and feel: warm paper, ink, one accent colour.
+  Each wishlist theme only swaps the accent (set with data-theme on <html>).
+  Components use these variables; avoid hard-coded colours in new code.
+*/
 :root {
-  --bg-dark: #f3f1ec;
-  --bg-card: rgba(9, 38, 26, 0.93);
-  --bg-card-hover: rgba(14, 52, 36, 0.95);
-  --border-gold: rgba(245, 158, 11, 0.3);
-  --border-subtle: rgba(255, 255, 255, 0.12);
-  --accent-gold: #fbbf24;
-  --accent-gold-glow: rgba(251, 191, 36, 0.4);
-  --accent-crimson: #e11d48;
-  --accent-emerald: #10b981;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --font-heading: 'Outfit', sans-serif;
-  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --paper: #f6f1e8;
+  --surface: #fffdf8;
+  --ink: #211d18;
+  --ink-soft: #4a4238;
+  --muted: #776d60;
+  --line: #ddd4c4;
+  --line-strong: #c4b9a6;
+  --tint: rgba(33, 29, 24, 0.04);
+  --tint-2: rgba(33, 29, 24, 0.08);
+  --ok: #2d6a46;
+  --bad: #a3301e;
+  --overlay: rgba(33, 29, 24, 0.55);
 
-  --page-bg-image: url("/christmas-room.jpg");
-  --page-bg-pos: center bottom;
-  --accent-bar: linear-gradient(90deg, #dc2626, #fbbf24, #16a34a);
-  --footer-bg: rgba(46, 6, 10, 0.95);
-  --header-bg: rgba(46, 6, 10, 0.94);
-  --header-border: rgba(251, 191, 36, 0.55);
-  --logo-bg: linear-gradient(135deg, #dc2626, #7f1d1d);
-  --logo-shadow: 0 4px 14px rgba(220, 38, 38, 0.55), 0 0 10px rgba(251, 191, 36, 0.3);
-  --btn-primary-bg: linear-gradient(135deg, #22c55e, #15803d);
-  --btn-primary-bg-hover: linear-gradient(135deg, #4ade80, #16a34a);
-  --btn-primary-color: #fff;
-  --btn-primary-shadow: 0 4px 14px rgba(21, 128, 61, 0.5);
-  --btn-primary-shadow-hover: 0 6px 20px rgba(34, 197, 94, 0.55);
-  --card-hover-border: rgba(74, 222, 128, 0.4);
-  --scroll-track: #efe9df;
-  --scroll-thumb: #15803d;
-  --scroll-thumb-hover: #22c55e;
+  --accent: #1f5c4d;
+  --accent-hover: #174a3e;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0ebe5;
+
+  --font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* names older components still use */
+  --bg-dark: var(--paper);
+  --bg-card: var(--surface);
+  --border-subtle: var(--line);
+  --text-main: var(--ink);
+  --text-muted: var(--muted);
+  --header-bg: var(--surface);
+  --header-border: var(--line);
+  --accent-bar: var(--accent);
+  --card-hover-border: var(--line-strong);
+  --btn-primary-bg: var(--accent);
+  --btn-primary-color: var(--accent-ink);
 }
 
-/* Classic: calm, no holiday theme. Used for the home page and as the default for new wishlists. */
-:root[data-theme="classic"] {
-  --bg-dark: #0b1220;
-  --bg-card: rgba(17, 24, 39, 0.88);
-  --bg-card-hover: rgba(30, 41, 59, 0.92);
-  --border-subtle: rgba(148, 163, 184, 0.2);
-  --heading-gradient: linear-gradient(135deg, #ffffff 30%, #c7d2fe 100%);
-
-  --page-bg-image:
-    radial-gradient(900px 520px at 85% -8%, rgba(99, 102, 241, 0.20), transparent 60%),
-    radial-gradient(800px 480px at -8% 108%, rgba(45, 212, 191, 0.13), transparent 58%),
-    linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
-  --page-bg-pos: center;
-  --accent-bar: linear-gradient(90deg, #6366f1, #2dd4bf, #6366f1);
-  --footer-bg: rgba(8, 12, 22, 0.95);
-  --header-bg: rgba(11, 18, 32, 0.92);
-  --header-border: rgba(148, 163, 184, 0.22);
-  --logo-bg: linear-gradient(135deg, #1e293b, #0f172a);
-  --logo-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
-  --btn-primary-bg: linear-gradient(135deg, #6366f1, #4f46e5);
-  --btn-primary-bg-hover: linear-gradient(135deg, #818cf8, #6366f1);
-  --btn-primary-color: #ffffff;
-  --btn-primary-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
-  --btn-primary-shadow-hover: 0 6px 20px rgba(99, 102, 241, 0.5);
-  --card-hover-border: rgba(165, 180, 252, 0.5);
-  --scroll-track: #0b1220;
-  --scroll-thumb: #334155;
-  --scroll-thumb-hover: #475569;
+:root[data-theme="christmas"] {
+  --accent: #9b2c24;
+  --accent-hover: #7f221b;
+  --accent-soft: #f3e1de;
+  --ok: #2d6a46;
 }
 
 :root[data-theme="birthday"] {
-  --bg-dark: #fbfaf7;
-  --bg-card: rgba(20, 19, 23, 0.94);
-  --bg-card-hover: rgba(30, 29, 35, 0.96);
-  --border-subtle: rgba(212, 175, 55, 0.4);
-
-  --page-bg-image: url("/marble.jpg");
-  --page-bg-pos: center;
-  --accent-bar: linear-gradient(90deg, #b8860b, #f7d560, #b8860b);
-  --footer-bg: rgba(16, 15, 19, 0.95);
-  --header-bg: rgba(16, 15, 19, 0.95);
-  --header-border: rgba(212, 175, 55, 0.7);
-  --logo-bg: linear-gradient(135deg, #fffef9, #efe5c8);
-  --logo-shadow: 0 4px 14px rgba(184, 134, 11, 0.45), 0 0 10px rgba(251, 191, 36, 0.35);
-  --btn-primary-bg: linear-gradient(135deg, #f0c53d, #b8860b);
-  --btn-primary-bg-hover: linear-gradient(135deg, #f7d560, #c99a1e);
-  --btn-primary-color: #1a1405;
-  --btn-primary-shadow: 0 4px 14px rgba(184, 134, 11, 0.4);
-  --btn-primary-shadow-hover: 0 6px 20px rgba(184, 134, 11, 0.55);
-  --card-hover-border: rgba(240, 197, 61, 0.7);
-  --scroll-track: #efece4;
-  --scroll-thumb: #d4af37;
-  --scroll-thumb-hover: #b8860b;
+  --accent: #8a5a12;
+  --accent-hover: #6f490d;
+  --accent-soft: #f2e8d2;
 }
 
 * {
@@ -96,151 +60,107 @@
   padding: 0;
 }
 
+html { color-scheme: light; }
+
 body {
-  background-color: var(--bg-dark);
-  background-image: var(--page-bg-image);
-  background-size: cover;
-  background-position: var(--page-bg-pos, center);
-  background-attachment: fixed;
-  color: var(--text-main);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
   min-height: 100vh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, .font-heading {
   font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--scroll-track);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--scroll-thumb);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scroll-thumb-hover);
-}
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; }
+button { color: inherit; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.8; }
+select option { background: var(--surface); color: var(--ink); }
 
-/* Animations */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px; border: 2px solid var(--paper); }
+
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
+.animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .animate-fade-in { animation: none; } }
 
-@keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 15px rgba(251, 191, 36, 0.2); }
-  50% { box-shadow: 0 0 28px rgba(251, 191, 36, 0.5); }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulseGlow 3s infinite;
-}
-
-/* Glassmorphism Classes */
+/* Surfaces. (The class names are older than the look.) */
 .glass-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-subtle);
-  border-radius: 20px;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-card:hover {
-  border-color: var(--card-hover-border);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 9999px;
 }
 
+/* Headline text used to be a gradient; it is plain ink now. */
 .gold-gradient-text {
-  background: var(--heading-gradient, linear-gradient(135deg, #fff 20%, #fbbf24 60%, #f59e0b 100%));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--ink);
 }
 
-.festive-red-gradient {
-  background: linear-gradient(135deg, #e11d48, #be123c);
+.festive-red-gradient { background: var(--bad); }
+
+/* Buttons */
+.festive-btn-primary,
+.festive-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
 }
 
 .festive-btn-primary {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-color);
-  font-weight: 700;
-  border: none;
-  border-radius: 14px;
-  padding: 12px 24px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: var(--btn-primary-shadow);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
 }
-
-.festive-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--btn-primary-shadow-hover);
-  background: var(--btn-primary-bg-hover);
-}
+.festive-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.festive-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .festive-btn-secondary {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-main);
-  font-weight: 600;
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  padding: 12px 24px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.festive-btn-secondary:hover { background: var(--tint-2); }
+
+input[type="range"] { accent-color: var(--accent); }
+
+/* Form controls that are not styled inline */
+input[type="text"], input[type="email"], input[type="password"], input[type="url"], input[type="number"], input[type="search"], select, textarea {
+  background: var(--surface);
+  color: var(--ink);
 }
 
-.festive-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-1px);
-}
-
-/* Custom Input Styling */
-input[type="range"] {
-  accent-color: #fbbf24;
-}
-
-/* Snow overlay background effect */
+/* Snow (Christmas theme only) */
 .snowfall-container {
   position: fixed;
   top: 0;
@@ -254,19 +174,40 @@ input[type="range"] {
 /* Account bar on small screens */
 .lbl-short { display: none; }
 @media (max-width: 640px) {
-  .lbl-long { display: none; }
+  .lbl-long { display: none !important; }
   .lbl-short { display: inline; }
   .accountbar-name, .accountbar-brand { display: none; }
   .accountbar-tabs { margin-left: 0 !important; }
+  .nav-link { margin: 0 4px; font-size: 0.85rem; }
+  .accountbar-home { display: none !important; }
 }
 
-/* Catalog cards: lift on hover, gentle photo zoom */
-.product-card-full:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -16px rgba(0,0,0,0.65); }
-.product-img { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-.product-card-full:hover .product-img { transform: scale(1.05); }
-.cat-chip { padding: 7px 15px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: pointer; color: #cbd5e1; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); transition: all 0.2s; }
-.cat-chip:hover { background: rgba(255,255,255,0.1); }
-.cat-chip.active { color: #0b1220; background: #a5b4fc; border-color: #a5b4fc; font-weight: 800; }
-.catalog-bar { position: sticky; top: 0; z-index: 30; margin: 0 -20px 18px; padding: 12px 20px 10px; background: color-mix(in srgb, var(--bg-dark, #0b1220) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,0.08); }
+/* Top navigation */
+.nav-link {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 18px 2px 14px;
+  margin: 0 8px;
+  font-size: 0.93rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-link:hover { color: var(--ink); }
+.nav-link.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+
+/* Catalog and wishlist cards */
+.product-card-full { transition: border-color 0.15s; }
+.product-card-full:hover { border-color: var(--line-strong); }
+.cat-chip { padding: 6px 13px; font-size: 0.82rem; font-weight: 500; white-space: nowrap; cursor: pointer; color: var(--ink-soft); border-radius: 9999px; border: 1px solid var(--line); background: var(--surface); transition: background 0.15s; }
+.cat-chip:hover { background: var(--tint-2); }
+.cat-chip.active { color: var(--accent-ink); background: var(--ink); border-color: var(--ink); }
+.catalog-bar { position: sticky; top: 0; z-index: 30; margin: 0 -20px 18px; padding: 12px 20px 10px; background: var(--paper); border-bottom: 1px solid var(--line); }
 .chip-row { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
 .chip-row::-webkit-scrollbar { display: none; }
+
+/* Small helpers */
+.eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.rule { border: 0; border-top: 1px solid var(--line); }

@@ -30,19 +30,19 @@ export default function ProductLink({ item, className, style, iconSize, children
       {showNote && (
         <div
           onClick={() => setShowNote(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 110, background: 'rgba(0, 0, 0, 0.75)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
+          style={{ position: 'fixed', inset: 0, zIndex: 110, background: 'var(--overlay)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="glass-card animate-fade-in"
-            style={{ width: '100%', maxWidth: '400px', padding: '28px', background: '#0f172a', border: '1px solid rgba(251, 191, 36, 0.4)', textAlign: 'center' }}
+            style={{ width: '100%', maxWidth: '400px', padding: '28px', background: 'var(--surface)', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)', textAlign: 'center' }}
           >
-            <div style={{ fontSize: '2rem', marginBottom: '8px' }}>⚠️</div>
-            <h3 style={{ fontSize: '1.2rem', color: '#f8fafc', marginBottom: '8px' }}>
+            
+            <h3 style={{ fontSize: '1.2rem', color: 'var(--ink)', marginBottom: '8px' }}>
               Please get "{item.mustGet}"
             </h3>
-            <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '22px' }}>
-              On the Amazon page, pick this option before you order: <strong style={{ color: '#fbbf24' }}>{item.mustGet}</strong>
+            <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '22px' }}>
+              On the Amazon page, pick this option before you order: <strong style={{ color: 'var(--accent)' }}>{item.mustGet}</strong>
             </p>
             <div style={{ display: 'flex', gap: '10px' }}>
               <button type="button" onClick={() => setShowNote(false)} className="festive-btn-secondary" style={{ flex: 1 }}>
