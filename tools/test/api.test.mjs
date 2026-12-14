@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createApi } from '../../netlify/lib/api.mjs';
-import { parseProductPage, cleanProductUrl, shortenTitle, assertPublicUrl } from '../../netlify/lib/preview.mjs';
+import { parseProductPage, cleanProductUrl, shortenTitle, assertPublicUrl, amazonImageOf, imageWorks } from '../../netlify/lib/preview.mjs';
 import { createMemoryStore } from './memory-store.mjs';
 
 let passed = 0;
@@ -666,5 +666,47 @@ await test('Secret Santa: a member can leave before the draw', async () => {
   assert.equal((await b('POST', `santa/${g.id}/leave`)).status, 200); assert.equal((await a('GET', `santa/${g.id}`)).body.members.length, 1);
   assert.equal((await a('POST', `santa/${g.id}/leave`)).status, 400);
 });
+
+console.log('catalog from wishlists and real photos');
+await test('amazonImageOf builds the fixed product-photo address from the ASIN', () => {
+  assert.equal(amazonImageOf('https://www.amazon.com/dp/B0DBRGYTDB?th=1'), 'https://m.media-amazon.com/images/P/B0DBRGYTDB.01.LZZZZZZZ.jpg');
+  assert.equal(amazonImageOf('https://example.com/dp/B0DBRGYTDB'), null);
+});
+await test('imageWorks accepts real photos and rejects HTML, tiny pixels and errors', async () => {
+  const pub = async () => [{ address: '93.184.216.34' }];
+  const mk = (status, type, len) => async () => new Response('x', { status, headers: { 'content-type': type, ...(len ? { 'content-length': String(len) } : {}) } });
+  assert.equal(await imageWorks('https://img.example.com/a.jpg', mk(200, 'image/jpeg', 40000), pub), true);
+  assert.equal(await imageWorks('https://img.example.com/a.jpg', mk(404, 'image/jpeg'), pub), false);
+  assert.equal(await imageWorks('https://img.example.com/a.jpg', mk(200, 'text/html'), pub), false);
+  assert.equal(await imageWorks('https://img.example.com/a.jpg', mk(200, 'image/gif', 43), pub), false);
+});
+{
+  const ctl = client(); const r = await ctl('POST', 'auth/signup', { name: 'Cata', email: 'cata@example.com', password: '4321' });
+  const listId = r.body.myListId;
+  await test('a gift typed in by hand (no link) is added to the catalog once', async () => {
+    const it = { id: 'g_hand1', title: 'Handmade Cedar Birdhouse', price: 35, category: 'Everyday Essentials', closenessRequired: 'casual', priority: 'High Wish ❤️', imageUrl: '', url: '', description: '', tags: [] };
+    assert.equal((await ctl('POST', `lists/${listId}/items`, { item: it })).status, 200);
+    let c = (await ctl('GET', 'catalog?q=birdhouse')).body; assert.equal(c.total, 1); assert.equal(c.items[0].title, 'Handmade Cedar Birdhouse');
+    await ctl('POST', `lists/${listId}/items`, { item: { ...it, id: 'g_hand2' } });
+    c = (await ctl('GET', 'catalog?q=birdhouse')).body; assert.equal(c.total, 1);
+  });
+  await test('a gift with a link but no photo gets its real photo, and the catalog gets it too', async () => {
+    const url = 'https://shop.example.com/products/walnut-desk-lamp';
+    await ctl('POST', `lists/${listId}/items`, { item: { id: 'g_lamp', title: 'Walnut Desk Lamp', price: 60, category: 'Everyday Essentials', closenessRequired: 'casual', priority: 'High Wish ❤️', imageUrl: '', url, description: '', tags: [] } });
+    const list = (await ctl('GET', `lists/${listId}`)).body;
+    assert.equal(list.items.find(i => i.id === 'g_lamp').imageUrl, 'https://img.example/x.jpg');
+    const c = (await ctl('GET', 'catalog?q=walnut')).body; assert.equal(c.total, 1); assert.equal(c.items[0].image, 'https://img.example/x.jpg');
+  });
+  await test('saving a whole list (edit page) also adds its gifts to the catalog', async () => {
+    const cur = (await ctl('GET', `lists/${listId}`)).body;
+    const items = [{ id: 'g_edit1', title: 'Quartz Pocket Watch', price: 80, category: 'Everyday Essentials', closenessRequired: 'casual', priority: 'High Wish ❤️', imageUrl: 'https://img.example/w.jpg', url: 'https://shop.example.com/products/quartz-pocket-watch', description: '', tags: [] }, ...cur.items];
+    assert.equal((await ctl('PUT', `lists/${listId}`, { items, trash: [], ownerName: 'Cata', theme: 'classic' })).status, 200);
+    assert.equal((await ctl('GET', 'catalog?q=pocket+watch')).body.total, 1);
+  });
+  await test('the owner can run a sync that adds every wishlist gift to the catalog', async () => {
+    assert.equal((await ctl('POST', 'admin/sync-catalog', {})).status, 403);
+    const r2 = await arav('POST', 'admin/sync-catalog', {}); assert.equal(r2.status, 200); assert.ok('added' in r2.body && 'photosFixed' in r2.body);
+  });
+}
 
 console.log(`\n${passed} passed${process.exitCode ? ', SOME FAILED' : ''}`);

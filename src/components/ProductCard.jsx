@@ -7,6 +7,7 @@ import { inputStyle } from './ui';
 // One product with its photo, price, link and an "Add to my wishlist" button.
 // Ideas without a photo can be matched to a real listing by pasting its link.
 export default function ProductCard({ product, listId, compact = false, why = '', onUpgraded, onOpenList }) {
+  const [imgBad, setImgBad] = useState(false);
   const [state, setState] = useState('idle'); // idle | adding | added | already | error
   const [fixing, setFixing] = useState(false);
   const [link, setLink] = useState('');
@@ -39,9 +40,9 @@ export default function ProductCard({ product, listId, compact = false, why = ''
   return (
     <div className={`glass-card product-card${compact ? '' : ' product-card-full'}`} style={{ display: 'flex', flexDirection: compact ? 'row' : 'column', overflow: 'hidden', gap: compact ? '12px' : 0, padding: compact ? '10px' : 0, borderRadius: compact ? undefined : '18px' }}>
       <div style={{ position: 'relative', flexShrink: 0, width: compact ? '84px' : '100%', ...(compact ? { height: '84px' } : { aspectRatio: '4 / 3' }), background: '#fff', borderRadius: compact ? '10px' : 0, overflow: 'hidden' }}>
-        {product.image
-          ? <img className="product-img" src={product.image} alt={product.title} loading="lazy" style={{ width: '100%', height: '100%', objectFit: noPhoto ? 'cover' : 'contain', padding: noPhoto || compact ? 0 : '6px' }} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
-          : <div style={{ width: '100%', height: '100%', background: 'var(--tint)' }} />}
+        {product.image && !imgBad
+          ? <img className="product-img" src={product.image} alt={product.title} loading="lazy" style={{ width: '100%', height: '100%', objectFit: noPhoto ? 'cover' : 'contain', padding: noPhoto || compact ? 0 : '6px' }} onError={() => setImgBad(true)} />
+          : <div style={{ width: '100%', height: '100%', background: 'var(--accent-soft)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-heading)', fontSize: compact ? '1.6rem' : '3rem', fontWeight: 700 }} title="No photo yet">{(product.title || '?').trim().charAt(0).toUpperCase()}</div>}
         {!compact && <div style={{ position: 'absolute', bottom: '10px', left: '10px', background: 'var(--surface)', color: 'var(--ink)', padding: '4px 11px', borderRadius: '9999px', fontWeight: 800, fontSize: '0.85rem', border: '1px solid var(--line)', ...(noPhoto ? { bottom: 'auto', top: '10px', left: 'auto', right: '10px' } : {}) }}>{price}</div>}
         {!compact && fromList && <div style={{ position: 'absolute', top: '10px', left: '10px', background: 'color-mix(in srgb, var(--ok) 92%, transparent)', color: '#fff', padding: '3px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '0.7rem' }}>{product.ownerName}'s list</div>}
         {!compact && !fromList && idea && <div title="A gift idea: the price is an estimate and the link searches Amazon" style={{ position: 'absolute', top: '10px', left: '10px', background: 'var(--surface)', color: 'var(--accent)', padding: '3px 8px', borderRadius: '9999px', fontWeight: 700, fontSize: '0.7rem' }}>Idea</div>}

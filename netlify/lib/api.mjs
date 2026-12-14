@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { fetchProduct } from './preview.mjs';
 import { createMailer } from './mailer.mjs';
 import { welcomeEmail, resetEmail, promoEmail } from './emails.mjs';
-import { starterCatalog, ideaCatalog, searchProducts, makeProduct, productIdOf, titleMatch } from './catalog.mjs';
+import { starterCatalog, ideaCatalog, searchProducts, makeProduct, productIdOf, titleMatch, categoryOf } from './catalog.mjs';
 import { createBloom } from './bloom.mjs';
 import { inferGift } from '../../src/utils/inferGift.js';
 
@@ -116,6 +116,77 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
       if (res?.modified !== false) return true;
     }
     return false;
+  }
+  // Every gift anyone saves to a wishlist also joins the shared catalog (once), with its photo if it has one.
+  const normTitle = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  function productFromItem(item) {
+    if (!item || item.estimated || item.deletedAt || !item.title || !(item.price > 0)) return null;
+    let host = '', pathOk = false;
+    try { const u = new URL(item.url); host = u.hostname.replace(/^www\./, ''); pathOk = u.pathname.length > 3 && !/^\/(s|search)(\/|$)/i.test(u.pathname); } catch { /* no link */ }
+    const meta = inferGift(item.title, item.price);
+    const id = pathOk ? productIdOf(item.url) : productIdOf(`https://wishlist.invalid/${encodeURIComponent(normTitle(item.title))}`);
+    const url = item.url || `https://www.amazon.com/s?k=${encodeURIComponent(item.title)}`;
+    return {
+      id, title: String(item.title).slice(0, 200), price: Math.round(item.price), image: item.imageUrl || '',
+      url: url.slice(0, 2000), site: (pathOk ? host : 'Wishlist').slice(0, 80), category: categoryOf(meta.tags),
+      tags: item.tags?.length ? item.tags : meta.tags, addedAt: now(), fromWishlist: true
+    };
+  }
+  async function syncCatalog(items) {
+    const starters = new Set(starterCatalog().map(p => p.id));
+    const cand = new Map();
+    for (const it of items || []) { const p = productFromItem(it); if (p && !starters.has(p.id) && !cand.has(p.id)) cand.set(p.id, p); }
+    if (!cand.size) return 0;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const cur = await store.getWithMetadata('catalog/community', { type: 'json' });
+      const list = cur?.data?.items ? [...cur.data.items] : [];
+      const byId = new Map(list.map(p => [p.id, p]));
+      const titles = new Set(list.map(p => normTitle(p.title)));
+      let changed = 0;
+      for (const p of cand.values()) {
+        const ex = byId.get(p.id);
+        if (ex) { if (!ex.image && p.image) { ex.image = p.image; changed++; } continue; }
+        if (titles.has(normTitle(p.title))) continue; // same gift already there under another link
+        list.unshift(p); titles.add(normTitle(p.title)); changed++;
+      }
+      if (!changed) return 0;
+      const body = { items: list.slice(0, MAX_COMMUNITY) };
+      const res = cur ? await store.setJSON('catalog/community', body, { onlyIfMatch: cur.etag }) : await store.setJSON('catalog/community', body, { onlyIfNew: true });
+      if (res?.modified !== false) return changed;
+    }
+    return 0;
+  }
+  // One time: put every gift already on a wishlist into the catalog.
+  async function backfillCatalog() {
+    const { blobs } = await store.list({ prefix: 'lists/' });
+    let all = [];
+    for (const { key } of blobs) {
+      const l = await getJSON(key);
+      if (l?.items) all = all.concat(l.items);
+    }
+    return syncCatalog(all);
+  }
+  // Fill in missing real photos by reading each gift's own page. Gifts without a page link are skipped.
+  async function repairPhotos(limit = 20, budgetMs = 40000) {
+    const started = Date.now();
+    let fixed = 0, tried = 0;
+    const { blobs } = await store.list({ prefix: 'lists/' });
+    for (const { key } of blobs) {
+      const l = await getJSON(key);
+      if (!l?.items) continue;
+      let dirty = false;
+      for (const it of l.items) {
+        if (it.imageUrl || !it.url || it.estimated || tried >= limit || Date.now() - started > budgetMs) continue;
+        if (!productFromItem(it) || !/\/(dp|gp\/product)\/|\/p(roducts?)?\/|\/ip\//i.test(it.url)) continue;
+        tried++;
+        try {
+          const info = await fetchProductImpl(it.url);
+          if (info?.image) { it.imageUrl = info.image; dirty = true; fixed++; await syncCatalog([it]); }
+        } catch { /* leave it as it is */ }
+      }
+      if (dirty) { l.updatedAt = Math.max(now(), (l.updatedAt || 0) + 1); await store.setJSON(key, l); }
+    }
+    return { fixed, tried };
   }
   // Attach a real listing (photo, price, link) to a gift idea. First match wins so nobody can overwrite a good one.
   async function attachListing(idea, info, by) {
@@ -433,6 +504,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
       updatedAt: Math.max(now(), (list.updatedAt || 0) + 1)
     };
     await store.setJSON(`lists/${listId}`, next);
+    await syncCatalog(items).catch(() => {});
     return json({ ok: true, updatedAt: next.updatedAt });
   }
 
@@ -567,6 +639,13 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     return json({ subscribers: (await subscribers()).length, emailEnabled: mailer.enabled, addressSet: Boolean(env.MAIL_ADDRESS) });
   }
 
+  async function adminSyncCatalog(req) {
+    await requireAdmin(req);
+    const added = await backfillCatalog();
+    const photos = await repairPhotos();
+    return json({ added, photosFixed: photos.fixed, photosTried: photos.tried });
+  }
+
   async function campaign(req) {
     const admin = await requireAdmin(req);
     const b = await readBody(req);
@@ -613,6 +692,10 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
 
   async function catalogSearch(req) {
     await requireUser(req);
+    if (!(await getJSON('catalog/backfill-v1'))) {
+      await backfillCatalog().catch(() => {});
+      await store.setJSON('catalog/backfill-v1', { at: now() });
+    }
     const q = new URL(req.url).searchParams;
     const num = (k, d) => (q.get(k) !== null && q.get(k) !== '' && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : d);
     return json(searchProducts(await allProducts(), {
@@ -638,9 +721,14 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     const dupe = list.items.find(i => i.id === item.id || (item.url && key(i.url) === key(item.url)));
     if (dupe) return { added: false, count: list.items.length, item: dupe };
     if (list.items.length >= MAX_ITEMS) throw new HttpError(400, 'Your wishlist is full.');
+    // A gift with a link but no photo gets its real photo from its page.
+    if (!item.imageUrl && item.url && !item.estimated) {
+      try { const info = await fetchProductImpl(item.url); if (info?.image) item.imageUrl = safeUrl(info.image, true); } catch { /* keep it photo-less */ }
+    }
     list.items = [item, ...list.items];
     list.updatedAt = Math.max(now(), (list.updatedAt || 0) + 1);
     await store.setJSON(`lists/${listId}`, list);
+    await syncCatalog([item]).catch(() => {});
     return { added: true, count: list.items.length, updatedAt: list.updatedAt, item };
   }
 
@@ -914,6 +1002,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
       if (path === 'unsubscribe' && m === 'POST') return await unsubscribe(req);
       if (path === 'admin/stats' && m === 'GET') return await adminStats(req);
       if (path === 'admin/campaign' && m === 'POST') return await campaign(req);
+      if (path === 'admin/sync-catalog' && m === 'POST') return await adminSyncCatalog(req);
       if (path === 'me' && m === 'GET') return await me(req);
       if (seg[0] === 'invite' && seg.length === 2 && m === 'GET') return await inviteInfo(seg[1]);
       if (path === 'join' && m === 'POST') return await join(req);

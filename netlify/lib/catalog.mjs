@@ -100,7 +100,7 @@ export function titleMatch(ideaTitle, otherTitle) {
 
 export const AGE_GROUPS = ['kids', 'tweens', 'teens', 'young-adults', 'adults', 'seniors'];
 const forAge = (p, age) => !age || !p.ages || p.ages.includes(age); // products without ages suit everyone
-const trust = (p) => (p.starter ? 3 : p.kind === 'idea' ? (p.hasPhoto ? 1.5 : 1) : 2); // verified products first, ideas last
+const trust = (p) => (p.starter ? 3 : p.kind === 'idea' ? (p.hasPhoto ? 1.5 : 1) : p.image ? 2 : 1.2); // verified products first, ideas last
 const specific = (p, age) => (age && p.ages?.includes(age) ? 1 : 0); // made for this age beats "suits everyone"
 
 export function searchProducts(all, { q = '', category = '', age = '', min = 0, max = Infinity, sort = 'relevance', page = 1, limit = 24, photos = false } = {}) {

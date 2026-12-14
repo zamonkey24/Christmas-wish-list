@@ -64,7 +64,7 @@ export const THEMES = {
     id: 'birthday',
     name: 'Classic',
     emoji: '',
-    blurb: 'Marble',
+    blurb: 'Marble with gold',
     Logo: BloomLogo,
     favicon: `data:image/svg+xml,${logoSvgString('birthday')}`,
     pageTitle: 'GiftBloom | Wishlists made easy',

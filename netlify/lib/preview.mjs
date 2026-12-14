@@ -118,9 +118,19 @@ export function parseProductPage(html, finalUrl) {
       || html.match(/data-old-hires="(https:\/\/[^"]+)"/)?.[1]
       || null;
   }
-  if (!image) image = metaContent(html, 'og:image') || metaContent(html, 'twitter:image') || null;
+  if (!image) image = metaContent(html, 'og:image:secure_url') || metaContent(html, 'og:image') || metaContent(html, 'twitter:image') || metaContent(html, 'twitter:image:src') || null;
   if (!image && ld?.image) image = [].concat(ld.image).map(i => (typeof i === 'string' ? i : i?.url)).find(Boolean) || null;
-  if (image) { try { image = new URL(image, finalUrl).toString(); } catch { image = null; } }
+  if (!image) {
+    const link = html.match(/<link[^>]+rel=["']image_src["'][^>]*>/i)?.[0];
+    image = link?.match(/href=["']([^"']+)["']/i)?.[1] || null;
+  }
+  if (image) {
+    try {
+      const abs = new URL(decodeEntities(image), finalUrl);
+      if (abs.protocol === 'http:') abs.protocol = 'https:';
+      image = abs.toString();
+    } catch { image = null; }
+  }
 
   let price = null;
   if (isAmazon) {
@@ -142,6 +152,30 @@ export function parseProductPage(html, finalUrl) {
   };
 }
 
+// Amazon serves a product's main photo from a fixed address built from its ASIN, even when its page blocks us.
+export const amazonImageOf = (url) => {
+  const m = String(url).match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i);
+  return m && /amazon\./i.test(url) ? `https://m.media-amazon.com/images/P/${m[1].toUpperCase()}.01.LZZZZZZZ.jpg` : null;
+};
+
+// Is this really a photo? (Dead links, HTML error pages and 1-pixel placeholders are not.)
+export async function imageWorks(url, fetchImpl = fetch, lookup) {
+  try {
+    const u = await assertPublicUrl(url, lookup);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const res = await fetchImpl(u.toString(), { signal: ctrl.signal, headers: { 'user-agent': BROWSER_UA, accept: 'image/*,*/*;q=0.5' } });
+      if (!res.ok) return false;
+      if (!/^image\//i.test(res.headers.get('content-type') || '')) return false;
+      const len = Number(res.headers.get('content-length'));
+      if (Number.isFinite(len) && len > 0 && len < 1200) return false; // a tracking pixel or placeholder
+      try { await res.body?.cancel?.(); } catch { /* ignore */ }
+      return true;
+    } finally { clearTimeout(timer); }
+  } catch { return false; }
+}
+
 async function readLimited(res) {
   const reader = res.body?.getReader?.();
   if (!reader) return (await res.text()).slice(0, MAX_BYTES);
@@ -157,7 +191,7 @@ async function readLimited(res) {
   return new TextDecoder('utf-8').decode(Buffer.concat(chunks.map(c => Buffer.from(c))));
 }
 
-export async function fetchProduct(rawUrl, { fetchImpl = fetch, lookup } = {}) {
+async function fetchOnce(rawUrl, fetchImpl, lookup) {
   let current = cleanProductUrl(rawUrl.trim());
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const u = await assertPublicUrl(current, lookup);
@@ -187,4 +221,16 @@ export async function fetchProduct(rawUrl, { fetchImpl = fetch, lookup } = {}) {
     return { ...info, url: cleanProductUrl(u.toString()) };
   }
   throw new Error('That link redirects too many times.');
+}
+
+// Reads the page, checks the photo is a real picture, and falls back to Amazon's fixed product-photo address.
+export async function fetchProduct(rawUrl, { fetchImpl = fetch, lookup, verifyImages = true } = {}) {
+  const info = await fetchOnce(rawUrl, fetchImpl, lookup);
+  const guess = amazonImageOf(info.url || rawUrl);
+  let image = info.image;
+  if (verifyImages) {
+    if (image && !(await imageWorks(image, fetchImpl, lookup))) image = null;
+    if (!image && guess && (await imageWorks(guess, fetchImpl, lookup))) image = guess;
+  } else if (!image && guess) image = guess;
+  return { ...info, image: image || null };
 }

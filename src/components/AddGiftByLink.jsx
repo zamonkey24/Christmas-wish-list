@@ -77,6 +77,7 @@ export default function AddGiftByLink({ onAddItem, onManual }) {
       {draft && (
         <form onSubmit={add}>
           {error && <div style={{ marginBottom: '14px' }}><Notice tone={draft.auto ? 'error' : 'info'}>{error}</Notice></div>}
+          {!draft.image && <div style={{ marginBottom: '14px' }}><Notice tone="info">We couldn’t get a photo from that page. For the real product photo, right-click it on the store’s page, choose “Copy image address”, and paste it into “Photo link” below.</Notice></div>}
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 170px) 1fr', gap: '18px', alignItems: 'start' }}>
             <div style={{ aspectRatio: '1', borderRadius: '14px', overflow: 'hidden', background: 'var(--tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted)', fontSize: '0.8rem', textAlign: 'center' }}>
               {draft.image ? <img src={draft.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#fff' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} /> : 'No photo found'}
