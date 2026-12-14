@@ -46,7 +46,7 @@ export default function App() {
   const changeTheme = useCallback((t) => { if (THEMES[t] && !THEMES[previewTheme]) setTheme(t); }, [previewTheme]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = themeConfig.id;
     document.title = themeConfig.pageTitle;
     let icon = document.querySelector("link[rel='icon']");
     if (!icon) {

@@ -51,7 +51,7 @@
   --accent-soft: #fde4e6;
   --pop: #ffd23f;
   --pop-2: #2e9e5b;
-  --page-bg-image: url('/christmas-room.jpg');
+  --page-bg-image: url('/christmas-bg.jpg');
   --page-bg-pos: center bottom;
 }
 
@@ -115,10 +115,12 @@ select option { background: var(--surface); color: var(--ink); }
 
 /* Surfaces. (The class names are older than the look.) */
 .glass-card {
-  background: rgba(255, 255, 255, 0.95);
-  border: 2px solid var(--accent-soft);
-  border-radius: 22px;
-  box-shadow: 0 5px 0 var(--accent-soft), 0 10px 24px rgba(30, 20, 60, 0.10);
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 24px;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 12px 40px rgba(20, 16, 40, 0.14);
 }
 
 .glass-pill {
@@ -156,18 +158,19 @@ select option { background: var(--surface); color: var(--ink); }
   color: var(--accent-ink);
   border: 1px solid var(--accent);
 }
-.festive-btn-primary { box-shadow: 0 4px 0 var(--accent-hover); }
-.festive-btn-primary:hover { background: var(--accent); transform: translateY(-1px); box-shadow: 0 5px 0 var(--accent-hover); }
-.festive-btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-hover); }
+.festive-btn-primary { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--pop))); border-color: transparent; box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 38%, transparent); }
+.festive-btn-primary:hover { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--pop))); transform: translateY(-2px); box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+.festive-btn-primary:active { transform: translateY(0); }
 .festive-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .festive-btn-secondary {
   background: var(--surface);
   color: var(--ink);
-  border: 2px solid var(--accent-soft);
-  box-shadow: 0 3px 0 var(--accent-soft);
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 4px 12px rgba(20, 16, 40, 0.08);
 }
-.festive-btn-secondary:hover { background: var(--accent-soft); transform: translateY(-1px); }
+.festive-btn-secondary:hover { background: #fff; transform: translateY(-1px); }
 
 input[type="range"] { accent-color: var(--accent); }
 
@@ -217,11 +220,11 @@ input[type="text"], input[type="email"], input[type="password"], input[type="url
 
 /* Catalog and wishlist cards */
 .product-card-full { transition: transform 0.15s, border-color 0.15s; }
-.product-card-full:hover { transform: translateY(-3px) rotate(-0.4deg); border-color: var(--accent); }
+.product-card-full:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgba(20, 16, 40, 0.2); }
 .cat-chip { padding: 7px 15px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; cursor: pointer; color: var(--ink-soft); border-radius: 9999px; border: 1px solid var(--line); background: var(--surface); transition: background 0.15s; }
 .cat-chip:hover { background: var(--tint-2); }
 .cat-chip.active { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
-.catalog-bar { position: sticky; top: 0; z-index: 30; margin: 0 -20px 18px; padding: 12px 20px 10px; background: rgba(255,255,255,0.92); border-bottom: 3px solid var(--accent); }
+.catalog-bar { position: sticky; top: 0; z-index: 30; margin: 0 -20px 18px; padding: 12px 20px 10px; background: rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.7); }
 .chip-row { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
 .chip-row::-webkit-scrollbar { display: none; }
 
@@ -232,3 +235,10 @@ input[type="text"], input[type="email"], input[type="password"], input[type="url
 /* Playful touches */
 ::selection { background: var(--pop); color: var(--ink); }
 .eyebrow { color: var(--accent); }
+
+/* Christmas: let the tree photo show through the cards */
+:root[data-theme="christmas"] .glass-card {
+  background: rgba(255, 255, 255, 0.66);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}

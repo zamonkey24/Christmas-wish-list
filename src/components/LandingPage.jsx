@@ -71,7 +71,7 @@ export default function LandingPage({ onSignUp, onLogIn }) {
           </div>
         </section>
       </div>
-      <footer style={{ padding: '24px', color: 'var(--muted)', fontSize: '0.85rem', background: 'rgba(255,255,255,0.92)', borderTop: '4px solid var(--accent)', textAlign: 'center' }}>
+      <footer style={{ padding: '24px', color: 'var(--muted)', fontSize: '0.85rem', background: 'rgba(255,255,255,0.92)', borderTop: '1px solid rgba(255,255,255,0.7)', textAlign: 'center' }}>
         GiftBloom
       </footer>
     </main>

@@ -13,7 +13,7 @@ export default function AccountBar({ user, tab, sharedCount, authMode, onTab, on
   const quiet = { background: 'none', border: 'none', padding: '6px 4px', cursor: 'pointer', fontSize: '0.9rem', color: 'var(--muted)' };
 
   return (
-    <div style={{ position: 'sticky', top: 0, zIndex: 60, height: 'var(--accountbar-h)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '0 24px', background: 'rgba(255,255,255,0.96)', borderBottom: '4px solid var(--accent)' }}>
+    <div style={{ position: 'sticky', top: 0, zIndex: 60, height: 'var(--accountbar-h)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '0 24px', background: 'rgba(255,255,255,0.78)', WebkitBackdropFilter: 'blur(16px)', backdropFilter: 'blur(16px)', borderBottom: '1px solid rgba(255,255,255,0.7)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '22px', minWidth: 0, height: '100%' }}>
         <button onClick={() => onTab('home')} aria-label="GiftBloom home" className="accountbar-home" style={{ display: 'flex', alignItems: 'center', gap: '9px', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--accent)' }}>
           <theme.Logo size={22} />

@@ -18,19 +18,9 @@ export const BloomLogo = ({ size = 30 }) => (
   </svg>
 );
 
+// A real photo of a lit tree, cropped square.
 export const TreeLogo = ({ size = 30 }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M32 3l3 8h-6z" fill="#ffd23f" />
-    <path d="M32 8l13 19H19z" fill="#2e9e5b" />
-    <path d="M32 19l17 22H15z" fill="#238a4c" />
-    <path d="M32 31l21 23H11z" fill="#1b7340" />
-    <rect x="28" y="54" width="8" height="8" rx="1" fill="#8a4b1f" />
-    <circle cx="26" cy="40" r="2.6" fill="#d9283a" />
-    <circle cx="39" cy="46" r="2.6" fill="#ffd23f" />
-    <circle cx="31" cy="24" r="2.2" fill="#d9283a" />
-    <circle cx="22" cy="50" r="2.6" fill="#ffd23f" />
-    <circle cx="42" cy="36" r="2.2" fill="#d9283a" />
-  </svg>
+  <img src="/tree-logo.jpg" alt="" width={size} height={size} style={{ borderRadius: '9px', objectFit: 'cover', display: 'block' }} />
 );
 
 const logoSvgString = (kind) => {
@@ -44,32 +34,6 @@ const logoSvgString = (kind) => {
 };
 
 export const THEMES = {
-  classic: {
-    id: 'classic',
-    name: 'Classic',
-    emoji: '',
-    blurb: 'Plain green, nothing seasonal',
-    Logo: BloomLogo,
-    favicon: `data:image/svg+xml,${logoSvgString('classic')}`,
-    pageTitle: 'GiftBloom | Wishlists made easy',
-    headerTitle: (owner) => (owner ? `${owner}'s wishlist` : 'My wishlist'),
-    badge: 'Wishlist',
-    matcher: 'Result',
-    bundleTitle: (n) => `A ${n}-gift bundle`,
-    soloTitle: 'Our pick for you',
-    galleryTitle: (owner) => `${owner ? `${owner}'s` : 'My'} wishlist`,
-    adminTitle: 'Edit wishlist',
-    secretGifter: 'Secret Gifter',
-    claimerPlaceholder: 'e.g. Aunt Sarah or Cousin Leo',
-    messageLabel: 'Optional Note / Message',
-    messagePlaceholder: 'e.g. Got this for you!',
-    closeDesc: 'Looking for a top wishlist item or the big main gift!',
-    bestFitTitle: 'Best overall match',
-    quizEmoji: '',
-    footer: 'wishlist',
-    description: 'Take the quiz to find the perfect gift from a personalized wishlist, matched to your budget and vibe.',
-    particles: 'none'
-  },
   christmas: {
     id: 'christmas',
     name: 'Christmas',
@@ -98,14 +62,14 @@ export const THEMES = {
   },
   birthday: {
     id: 'birthday',
-    name: 'Birthday',
+    name: 'Classic',
     emoji: '',
-    blurb: 'Warm gold',
-    Logo: BalloonLogo,
+    blurb: 'Marble and pink',
+    Logo: BloomLogo,
     favicon: `data:image/svg+xml,${logoSvgString('birthday')}`,
-    pageTitle: 'Birthday Wishlist Matcher | Personalized Gift Quiz',
-    headerTitle: (owner) => (owner ? `${owner}'s birthday wishlist` : 'My birthday wishlist'),
-    badge: 'Birthday',
+    pageTitle: 'GiftBloom | Wishlists made easy',
+    headerTitle: (owner) => (owner ? `${owner}'s wishlist` : 'My wishlist'),
+    badge: 'Wishlist',
     matcher: 'Result',
     bundleTitle: (n) => `A ${n}-gift bundle`,
     soloTitle: 'Our pick for you',
@@ -113,16 +77,19 @@ export const THEMES = {
     adminTitle: 'Edit wishlist',
     secretGifter: 'Secret Gifter',
     claimerPlaceholder: 'e.g. Aunt Sarah or Cousin Leo',
-    messageLabel: 'Optional Note / Warm Birthday Message',
-    messagePlaceholder: 'e.g. Got this for you! Happy Birthday!',
-    closeDesc: 'Looking for a top wishlist item or the big main birthday gift!',
+    messageLabel: 'Optional Note / Message',
+    messagePlaceholder: 'e.g. Got this for you!',
+    closeDesc: 'Looking for a top wishlist item or the big main gift!',
     bestFitTitle: 'Best overall match',
     quizEmoji: '',
     footer: 'wishlist',
-    description: 'Take the quiz to find the perfect birthday gift from my personalized wishlist according to your budget and vibe!',
+    description: 'Take the quiz to find the perfect gift from my personalized wishlist according to your budget and vibe!',
     particles: 'sparkle'
   }
 };
 
-export const ThemeContext = createContext(THEMES.classic);
+// Wishlists saved with the old "classic" look use the Classic theme now.
+Object.defineProperty(THEMES, 'classic', { value: THEMES.birthday, enumerable: false });
+
+export const ThemeContext = createContext(THEMES.birthday);
 export const useTheme = () => useContext(ThemeContext);
