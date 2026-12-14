@@ -56,11 +56,11 @@
 }
 
 :root[data-theme="birthday"] {
-  --accent: #ff4f8b;
-  --accent-hover: #e63a77;
-  --accent-soft: #ffe3ee;
-  --pop: #ffc400;
-  --pop-2: #3ac0ff;
+  --accent: #b8860b;
+  --accent-hover: #946a08;
+  --accent-soft: #f6ecd2;
+  --pop: #f2c94c;
+  --pop-2: #8c6a1f;
 }
 
 * {
