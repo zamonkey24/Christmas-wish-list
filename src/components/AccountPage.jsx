@@ -59,6 +59,7 @@ function Announcements() {
         const r = await api('POST', 'admin/find-links', {});
         if (!total) total = r.total;
         found += r.found; missed += r.missed; updated += r.wishlistGiftsUpdated;
+        if (r.capped) { setSyncMsg(`Stopped at the daily limit (found ${found}, ${missed} not matched). The rest will wait until tomorrow.`); return; }
         if (!r.remaining) break;
         stalls = r.found + r.missed ? 0 : stalls + 1;
         if (stalls >= 2) break;

@@ -739,4 +739,19 @@ await test('owner can replace Amazon search links with real product links, photo
   assert.equal((await sc('POST', 'admin/find-links', {})).status, 403);
 });
 
+await test('daily AI cap: past the limit Bloom answers with the free matcher and the link finder pauses', async () => {
+  const st = createMemoryStore(); let aiCalls = 0;
+  const client = { messages: { create: async () => { aiCalls++; return { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"url":null}' }] }; } } };
+  const a2 = createApi({ store: st, mailer, env: { ADMIN_EMAILS: 'cap@example.com', AI_DAILY_CAP: '1', LINK_DAILY_CAP: '2' }, fetchProductImpl: async () => ({}), bloomClient: client });
+  const call = async (method, path, body, ck) => { const r = await a2.handle(new Request(`https://site.test/api/${path}`, { method, headers: { 'content-type': 'application/json', ...(ck ? { cookie: ck } : {}) }, body: body ? JSON.stringify(body) : undefined })); return { r, body: await r.json() }; };
+  const su = await call('POST', 'auth/signup', { name: 'Cap', email: 'cap@example.com', password: '4321' });
+  const ck = su.r.headers.get('set-cookie').split(';')[0];
+  await call('POST', 'bloom', { messages: [{ role: 'user', content: 'cologne under $60' }] }, ck);
+  const afterFirst = aiCalls;
+  const second = await call('POST', 'bloom', { messages: [{ role: 'user', content: 'a hair gel idea' }] }, ck);
+  assert.ok(afterFirst >= 1); assert.equal(aiCalls, afterFirst, 'second chat must not call the AI'); assert.equal(second.r.status, 200);
+  const links = await call('POST', 'admin/find-links', {}, ck);
+  assert.equal(links.r.status, 200); assert.equal(links.body.capped, true); assert.ok(aiCalls - afterFirst <= 2, 'link finder stays under its cap');
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', SOME FAILED' : ''}`);

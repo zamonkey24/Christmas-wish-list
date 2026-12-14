@@ -264,11 +264,12 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     const queue = await linkQueue(links);
     const total = queue.size;
     const todo = [...queue.entries()];
-    let found = 0, missed = 0;
+    let found = 0, missed = 0, capped = false;
     const upgrades = ideaCatalog();
-    while (todo.length && Date.now() - started < budgetMs) {
+    while (todo.length && !capped && Date.now() - started < budgetMs) {
       const batch = todo.splice(0, 5);
       await Promise.all(batch.map(async ([k, title]) => {
+        if (!(await aiSpend('links', capOf('LINK_DAILY_CAP', 40)))) { capped = true; todo.push([k, title]); return; }
         let r;
         try { r = await resolveTitle(title); } catch { r = { miss: true }; }
         links[k] = r.miss ? { miss: true, at: now() } : { ...r, at: now() };
@@ -281,7 +282,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     }
     await store.setJSON('catalog/links', links);
     const updated = await applyLinks(links);
-    return { total, found, missed, remaining: todo.length, wishlistGiftsUpdated: updated };
+    return { total, found, missed, remaining: capped ? 0 : todo.length, capped, wishlistGiftsUpdated: updated };
   }
 
   // Attach a real listing (photo, price, link) to a gift idea. First match wins so nobody can overwrite a good one.
@@ -329,6 +330,26 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     return { myItems: mine?.items || [], lists, focus: focusListId ? lists.find(l => l.listId === focusListId) || null : null };
   }
   const bloom = createBloom({ getCatalog: allProducts, getContext: bloomContext, client: bloomClient, model: env.BLOOM_MODEL || undefined, effort: env.BLOOM_EFFORT || undefined, deadlineMs: Number(env.BLOOM_DEADLINE_MS) || undefined });
+  const bloomLite = createBloom({ getCatalog: allProducts, getContext: bloomContext, client: null, model: env.BLOOM_MODEL || undefined, effort: env.BLOOM_EFFORT || undefined, deadlineMs: Number(env.BLOOM_DEADLINE_MS) || undefined });
+  // A hard daily limit on everything that costs AI credits, shared by all visitors. Past it, Bloom answers with its built-in
+  // (free) matcher and the link finder pauses until tomorrow. Set AI_DAILY_CAP / LINK_DAILY_CAP in Netlify to change the limits.
+  const capOf = (name, fallback) => (Number(env[name]) >= 0 && env[name] !== undefined && env[name] !== '' ? Number(env[name]) : fallback);
+  async function aiSpend(kind, cap) {
+    const key = `budget/${new Date(now()).toISOString().slice(0, 10)}-${kind}`;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const cur = await store.getWithMetadata(key, { type: 'json' });
+      const used = cur?.data?.used || 0;
+      if (used >= cap) return false;
+      const body = { used: used + 1 };
+      const res = cur ? await store.setJSON(key, body, { onlyIfMatch: cur.etag }) : await store.setJSON(key, body, { onlyIfNew: true });
+      if (res?.modified !== false) return true;
+    }
+    return false;
+  }
+  async function bloomAnswer(args, user) {
+    const useAI = Boolean(bloomClient) && (await aiSpend('chat', capOf('AI_DAILY_CAP', 80)));
+    return (useAI ? bloom : bloomLite).answer(args, user);
+  }
 
   // ---------- passwords & sessions
   async function hashPassword(password, saltHex) {
@@ -991,7 +1012,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     // Product links in the message are added to the person's wishlist with their real name, photo and price.
     const fullText = String(raw[raw.length - 1].content).slice(0, 4000);
     const urls = [...new Set((fullText.match(URL_RE) || []).map(u => u.replace(/[.,;!?]+$/, '')))].slice(0, 3);
-    if (!urls.length) return json(await bloom.answer({ messages, shown, focusListId }, user));
+    if (!urls.length) return json(await bloomAnswer({ messages, shown, focusListId }, user));
 
     const linked = await addLinks(user, urls);
     const names = (xs) => xs.map(x => `“${x.title.length > 60 ? x.title.slice(0, 57) + '…' : x.title}” ($${x.price})`).join(', ');
@@ -1006,7 +1027,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     const rest = fullText.replace(URL_RE, ' ').replace(/\s+/g, ' ').trim();
     if (rest.split(' ').filter(w => w.length > 1).length >= 3) {
       const msgs = [...messages.slice(0, -1), { role: 'user', content: rest.slice(0, 800) }];
-      const r = await bloom.answer({ messages: msgs, shown, focusListId }, user);
+      const r = await bloomAnswer({ messages: msgs, shown, focusListId }, user);
       reply = `${reply}\n\n${r.reply}`; picks = r.picks || []; followUps = r.followUps || [];
     }
     if (!followUps.length) followUps = ['Find gifts for someone', 'Paste another link'];
