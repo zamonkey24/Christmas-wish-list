@@ -20,10 +20,16 @@ export const BloomLogo = ({ size = 30 }) => (
 
 export const TreeLogo = ({ size = 30 }) => (
   <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M32 5l15 19H17z" fill="currentColor" />
-    <path d="M32 18l19 22H13z" fill="currentColor" />
-    <path d="M32 32l23 22H9z" fill="currentColor" />
-    <rect x="28" y="54" width="8" height="7" fill="currentColor" />
+    <path d="M32 3l3 8h-6z" fill="#ffd23f" />
+    <path d="M32 8l13 19H19z" fill="#2e9e5b" />
+    <path d="M32 19l17 22H15z" fill="#238a4c" />
+    <path d="M32 31l21 23H11z" fill="#1b7340" />
+    <rect x="28" y="54" width="8" height="8" rx="1" fill="#8a4b1f" />
+    <circle cx="26" cy="40" r="2.6" fill="#d9283a" />
+    <circle cx="39" cy="46" r="2.6" fill="#ffd23f" />
+    <circle cx="31" cy="24" r="2.2" fill="#d9283a" />
+    <circle cx="22" cy="50" r="2.6" fill="#ffd23f" />
+    <circle cx="42" cy="36" r="2.2" fill="#d9283a" />
   </svg>
 );
 

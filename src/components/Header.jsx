@@ -10,7 +10,7 @@ export default function Header({ currentView, setCurrentView, wishlistItems, own
   );
 
   return (
-    <header style={{ position: 'sticky', top: 'var(--accountbar-h, 0px)', zIndex: 50, background: 'var(--paper)', borderBottom: '1px solid var(--line)' }}>
+    <header style={{ position: 'sticky', top: 'var(--accountbar-h, 0px)', zIndex: 50, background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(6px)', borderBottom: '1px solid var(--accent-soft)' }}>
       <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '18px 24px 0', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px 24px' }}>
         <div style={{ paddingBottom: '8px' }}>
           <h1 style={{ fontSize: '1.7rem', lineHeight: 1.15, margin: 0 }}>{theme.headerTitle(ownerName)}</h1>

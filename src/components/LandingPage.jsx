@@ -18,7 +18,7 @@ export default function LandingPage({ onSignUp, onLogIn }) {
   const h2 = { fontSize: '1.5rem', margin: '0 0 18px' };
   return (
     <main style={{ flex: 1, position: 'relative', zIndex: 10 }}>
-      <div style={{ maxWidth: '980px', margin: '0 auto', padding: '72px 24px 40px' }}>
+      <div className="glass-card" style={{ maxWidth: '980px', margin: '32px auto 24px', padding: '56px 40px 24px', width: 'calc(100% - 32px)' }}>
 
         <section style={{ maxWidth: '640px', marginBottom: '72px' }}>
           <p className="eyebrow" style={{ marginBottom: '14px' }}>Wishlists for people who hate guessing</p>
@@ -71,7 +71,7 @@ export default function LandingPage({ onSignUp, onLogIn }) {
           </div>
         </section>
       </div>
-      <footer style={{ padding: '24px', color: 'var(--muted)', fontSize: '0.85rem', borderTop: '1px solid var(--line)', textAlign: 'center' }}>
+      <footer style={{ padding: '24px', color: 'var(--muted)', fontSize: '0.85rem', background: 'rgba(255,255,255,0.92)', borderTop: '4px solid var(--accent)', textAlign: 'center' }}>
         GiftBloom
       </footer>
     </main>
