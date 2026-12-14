@@ -162,3 +162,9 @@ Cause: migrate() treated every current default id as 'already offered' whenever 
 
 ## Phase: example photos
 - `tools/fetch-example-photos.mjs` (run after fetch-idea-photos.mjs, then `node tools/gen-ideas.mjs`): Commons search for ideas without a photo. The matcher is loose, so results were reviewed by eye and only titles in `tools/example-photo-approved.json` are kept (marked `example:true`, card shows "example photo"). Total now 99 of 567 ideas with real photos (25 exact + 74 example). Re-running fetch-idea-photos.mjs drops the examples; re-run the example script after it.
+
+## Real product links (latest)
+- Gifts from the catalog start with an Amazon SEARCH link (no photo). `netlify/functions/find-links.mjs` runs every 10 minutes (scheduled function) and calls `runLinkBatch` in `netlify/lib/api.mjs`: Claude (Haiku + web search) finds the real product page, `fetchProduct` verifies name/photo/price (titleMatch >= 0.6), then the real link, photo and price replace the search link on every wishlist, the catalog and the ideas (`catalog/upgrades`). Results are cached in the blob `catalog/links` (misses retry after 7 days). Set `FIND_LINKS=off` in Netlify to stop it. The owner can also press "Find real product links" on the account page (needs `ADMIN_EMAILS`).
+- Every gift saved to any wishlist is also added to the shared catalog (`syncCatalog`); a one-time backfill runs on the first catalog request (`catalog/backfill-v1`).
+- Photos: `fetchProduct` verifies the photo is a real image, falls back to Amazon's fixed ASIN image address, and reads Shopify `/products/<name>.json`.
+- Themes: only Classic (stored as `birthday`/`classic`, marble + gold) and Christmas (sleigh photo).

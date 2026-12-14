@@ -255,6 +255,11 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
   async function adminFindLinks(req) {
     await requireAdmin(req);
     if (!bloomClient) throw new HttpError(400, 'Bloom AI is not set up on this site, so I cannot search the web for links.');
+    return json(await runLinkBatch(35000));
+  }
+  // One batch of the real-link search. The scheduled function calls this every few minutes until nothing is left.
+  async function runLinkBatch(budgetMs = 35000) {
+    if (!bloomClient) return { total: 0, found: 0, missed: 0, remaining: 0, wishlistGiftsUpdated: 0, skipped: 'no AI' };
     const started = Date.now();
     let links = (await getJSON('catalog/links')) || {};
     const queue = await linkQueue(links);
@@ -262,7 +267,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     const todo = [...queue.entries()];
     let found = 0, missed = 0;
     const upgrades = ideaCatalog();
-    while (todo.length && Date.now() - started < 35000) {
+    while (todo.length && Date.now() - started < budgetMs) {
       const batch = todo.splice(0, 5);
       await Promise.all(batch.map(async ([k, title]) => {
         let r;
@@ -277,7 +282,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     }
     await store.setJSON('catalog/links', links);
     const updated = await applyLinks(links);
-    return json({ total, found, missed, remaining: todo.length, wishlistGiftsUpdated: updated });
+    return { total, found, missed, remaining: todo.length, wishlistGiftsUpdated: updated };
   }
 
   // Attach a real listing (photo, price, link) to a gift idea. First match wins so nobody can overwrite a good one.
@@ -1133,5 +1138,5 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     }
   }
 
-  return { handle };
+  return { handle, runLinkBatch };
 }
