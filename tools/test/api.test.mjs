@@ -719,4 +719,24 @@ await test('imageWorks accepts real photos and rejects HTML, tiny pixels and err
   });
 }
 
+await test('owner can replace Amazon search links with real product links, photos and prices', async () => {
+  const sc = client(); const su = await sc('POST', 'auth/signup', { name: 'Sea', email: 'sea@example.com', password: '4321' });
+  const searchUrl = 'https://www.amazon.com/s?k=Zesty%20Cologne%20for%20Men';
+  await store.setJSON(`lists/${su.body.myListId}`, { ...(await store.get(`lists/${su.body.myListId}`, { type: 'json' })), items: [{ id: 'g_s1', title: 'Zesty Cologne for Men 3.4 oz', price: 30, estimated: true, category: 'Fragrance', closenessRequired: 'casual', priority: 'High Wish ❤️', imageUrl: '/ideas/x.svg', url: searchUrl, description: '', tags: [] }] });
+  const seen = [];
+  const finder = createApi({
+    store, mailer, env: { ADMIN_EMAILS: 'arav@example.com' },
+    fetchProductImpl: async (u) => { seen.push(u); return { title: 'Zesty Cologne for Men 3.4 oz Eau de Toilette', image: 'https://img.example/zesty.jpg', price: 38, site: 'zesty.example', url: u }; },
+    bloomClient: { messages: { create: async (params) => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: /Zesty/.test(params.messages[0].content) ? '{"url":"https://zesty.example/products/cologne"}' : '{"url":null}' }] }) } }
+  });
+  const lr = await finder.handle(new Request('https://site.test/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'arav@example.com', password: 'secret1' }) }));
+  const ck = lr.headers.get('set-cookie').split(';')[0];
+  const rr = await finder.handle(new Request('https://site.test/api/admin/find-links', { method: 'POST', headers: { 'content-type': 'application/json', cookie: ck }, body: '{}' }));
+  const res = { status: rr.status, body: await rr.json() };
+  assert.equal(res.status, 200, JSON.stringify(res.body)); assert.ok(res.body.found >= 1); assert.equal(res.body.remaining, 0); assert.ok(res.body.wishlistGiftsUpdated >= 1);
+  const l = await store.get(`lists/${su.body.myListId}`, { type: 'json' });
+  assert.deepEqual([l.items[0].url, l.items[0].imageUrl, l.items[0].price, l.items[0].estimated], ['https://zesty.example/products/cologne', 'https://img.example/zesty.jpg', 38, undefined]);
+  assert.equal((await sc('POST', 'admin/find-links', {})).status, 403);
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', SOME FAILED' : ''}`);

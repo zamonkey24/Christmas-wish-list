@@ -188,6 +188,98 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
     }
     return { fixed, tried };
   }
+  // ---------- real product links
+  // Gifts that came from the catalog carry an Amazon SEARCH link, which has no photo. The owner's "Find real product links"
+  // button asks Claude (with web search) for each gift's real product page, checks the page really shows that product with a
+  // photo and price, then swaps the real link, photo and price in everywhere that gift appears.
+  const isSearchUrl = (u) => { try { const x = new URL(u); return /^\/(s|search)(\/|$)/i.test(x.pathname) || (x.pathname.length < 4 && /[?&](k|q|query|search)=/i.test(x.search)); } catch { return true; } };
+  const needsLink = (it) => it && !it.deletedAt && (!it.url || isSearchUrl(it.url));
+  const LINK_MISS_DAYS = 7;
+  async function findLink(title) {
+    const res = await bloomClient.messages.create({
+      model: env.BLOOM_MODEL || 'claude-haiku-5-5', max_tokens: 600,
+      tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 3, allowed_callers: ['direct'] }],
+      system: 'You find product pages. Search the web, then reply with ONLY a JSON object like {"url":"https://..."}. The url must be the page of exactly this product on the brand\'s own site or a major retailer (an Amazon /dp/ link is fine). Never a search page, category page, review or video. If you cannot find that exact product, reply {"url":null}.',
+      messages: [{ role: 'user', content: `Product: ${title}` }]
+    }, { timeout: 30000, maxRetries: 0 });
+    const text = (res.content || []).filter(b => b.type === 'text').map(b => b.text).join(' ');
+    const m = text.match(/\{[^{}]*"url"\s*:\s*(null|"[^"]+")[^{}]*\}/);
+    if (!m) return null;
+    try { const u = JSON.parse(m[0]).url; return typeof u === 'string' && /^https?:\/\//i.test(u) && !isSearchUrl(u) ? u : null; } catch { return null; }
+  }
+  async function resolveTitle(title) {
+    const url = await findLink(title);
+    if (!url) return { miss: true };
+    const info = await fetchProductImpl(url);
+    if (!info?.title || !info.image || !(info.price > 0) || isSearchUrl(info.url || url)) return { miss: true };
+    if (titleMatch(title, info.title) < 0.6) return { miss: true };
+    return { url: info.url || url, image: info.image, price: Math.round(info.price), site: info.site || '', title: info.title };
+  }
+  async function linkQueue(links) {
+    const titles = new Map(); // normalized title -> a title to search for
+    const want = (t) => { const k = normTitle(t); const e = links[k]; if (k && !titles.has(k) && !(e && (e.url || (e.miss && now() - e.at < LINK_MISS_DAYS * 86400000)))) titles.set(k, t); };
+    const { blobs } = await store.list({ prefix: 'lists/' });
+    for (const { key } of blobs) { const l = await getJSON(key); (l?.items || []).forEach(it => { if (needsLink(it)) want(it.title); }); }
+    const upgrades = (await getJSON('catalog/upgrades')) || {};
+    ideaCatalog().forEach(i => { if (!upgrades[i.id]) want(i.title); });
+    return titles;
+  }
+  // Put real links, photos and prices onto every gift that has a match.
+  async function applyLinks(links) {
+    let items = 0;
+    const { blobs } = await store.list({ prefix: 'lists/' });
+    for (const { key } of blobs) {
+      const l = await getJSON(key);
+      if (!l?.items) continue;
+      let dirty = false;
+      for (const it of l.items) {
+        const hit = needsLink(it) && links[normTitle(it.title)];
+        if (!hit?.url) continue;
+        it.url = hit.url; it.imageUrl = hit.image;
+        if (it.estimated) { it.price = hit.price; delete it.estimated; it.description = hit.site ? `From ${hit.site}.` : it.description; }
+        dirty = true; items++;
+      }
+      if (dirty) { l.updatedAt = Math.max(now(), (l.updatedAt || 0) + 1); await store.setJSON(key, l); }
+    }
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const cur = await store.getWithMetadata('catalog/community', { type: 'json' });
+      if (!cur?.data?.items) break;
+      let changed = 0;
+      const list = cur.data.items.map(p => { const hit = isSearchUrl(p.url) && links[normTitle(p.title)]; if (!hit?.url) return p; changed++; return { ...p, url: hit.url, image: hit.image, price: hit.price, site: hit.site || p.site }; });
+      if (!changed) break;
+      const res = await store.setJSON('catalog/community', { items: list }, { onlyIfMatch: cur.etag });
+      if (res?.modified !== false) break;
+    }
+    return items;
+  }
+  async function adminFindLinks(req) {
+    await requireAdmin(req);
+    if (!bloomClient) throw new HttpError(400, 'Bloom AI is not set up on this site, so I cannot search the web for links.');
+    const started = Date.now();
+    let links = (await getJSON('catalog/links')) || {};
+    const queue = await linkQueue(links);
+    const total = queue.size;
+    const todo = [...queue.entries()];
+    let found = 0, missed = 0;
+    const upgrades = ideaCatalog();
+    while (todo.length && Date.now() - started < 35000) {
+      const batch = todo.splice(0, 5);
+      await Promise.all(batch.map(async ([k, title]) => {
+        let r;
+        try { r = await resolveTitle(title); } catch { r = { miss: true }; }
+        links[k] = r.miss ? { miss: true, at: now() } : { ...r, at: now() };
+        if (r.miss) { missed++; return; }
+        found++;
+        const idea = upgrades.find(i => normTitle(i.title) === k);
+        if (idea) await attachListing(idea, { image: r.image, url: r.url, price: r.price, site: r.site }, 'auto').catch(() => {});
+        await addToCommunity({ title: r.title, image: r.image, price: r.price, url: r.url, site: r.site }).catch(() => {});
+      }));
+    }
+    await store.setJSON('catalog/links', links);
+    const updated = await applyLinks(links);
+    return json({ total, found, missed, remaining: todo.length, wishlistGiftsUpdated: updated });
+  }
+
   // Attach a real listing (photo, price, link) to a gift idea. First match wins so nobody can overwrite a good one.
   async function attachListing(idea, info, by) {
     const entry = { image: info.image, url: info.url, price: Math.round(info.price), site: info.site || new URL(info.url).hostname.replace(/^www\./, ''), upgradedBy: by || 'auto', upgradedAt: now() };
@@ -1003,6 +1095,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
       if (path === 'admin/stats' && m === 'GET') return await adminStats(req);
       if (path === 'admin/campaign' && m === 'POST') return await campaign(req);
       if (path === 'admin/sync-catalog' && m === 'POST') return await adminSyncCatalog(req);
+      if (path === 'admin/find-links' && m === 'POST') return await adminFindLinks(req);
       if (path === 'me' && m === 'GET') return await me(req);
       if (seg[0] === 'invite' && seg.length === 2 && m === 'GET') return await inviteInfo(seg[1]);
       if (path === 'join' && m === 'POST') return await join(req);

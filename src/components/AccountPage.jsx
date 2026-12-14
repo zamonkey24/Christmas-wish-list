@@ -51,6 +51,21 @@ function Announcements() {
   const [result, setResult] = useState(null);
   const [confirming, setConfirming] = useState(false);
   const [syncMsg, setSyncMsg] = useState('');
+  const findLinks = async () => {
+    let found = 0, missed = 0, updated = 0, total = 0, stalls = 0;
+    try {
+      for (let round = 0; round < 80; round++) {
+        setSyncMsg(`Finding real product links… ${found} found, ${missed} not found${total ? ` of about ${total}` : ''}`);
+        const r = await api('POST', 'admin/find-links', {});
+        if (!total) total = r.total;
+        found += r.found; missed += r.missed; updated += r.wishlistGiftsUpdated;
+        if (!r.remaining) break;
+        stalls = r.found + r.missed ? 0 : stalls + 1;
+        if (stalls >= 2) break;
+      }
+      setSyncMsg(`Done. Real links found for ${found} gifts, ${missed} could not be matched. Updated ${updated} wishlist gifts with their real link and photo.`);
+    } catch (err) { setSyncMsg(`${err.message} (found ${found} so far; press the button again to keep going)`); }
+  };
   const syncCatalog = async () => {
     setSyncMsg('Working…');
     try { const r = await api('POST', 'admin/sync-catalog', {}); setSyncMsg(`Added ${r.added} gifts to the catalog. Found photos for ${r.photosFixed} of ${r.photosTried} gifts that had none.`); } catch (err) { setSyncMsg(err.message); }
@@ -76,6 +91,7 @@ function Announcements() {
       {stats && stats.emailEnabled && !stats.addressSet && <div style={{ marginBottom: '12px' }}><Notice tone="error">Add a MAIL_ADDRESS setting first. Promotional email must show a mailing address.</Notice></div>}
       <div style={{ margin: '0 0 16px', paddingBottom: '16px', borderBottom: '1px solid var(--line)' }}>
         <button type="button" className="festive-btn-secondary" onClick={syncCatalog}>Sync catalog and fix photos</button>
+        <button type="button" className="festive-btn-secondary" onClick={findLinks} style={{ marginLeft: '10px' }}>Find real product links</button>
         {syncMsg && <span style={{ marginLeft: '12px', color: 'var(--muted)', fontSize: '0.88rem' }}>{syncMsg}</span>}
       </div>
       <Field label="Subject"><input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={120} style={inputStyle} placeholder="e.g. New: add gifts from a link" /></Field>
