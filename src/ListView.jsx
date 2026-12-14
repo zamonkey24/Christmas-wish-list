@@ -307,6 +307,11 @@ export default function ListView({ listId, code, onTheme }) {
         <p style={{ margin: 0 }}>
           {ownerName}'s {theme.footer} · made with GiftBloom
         </p>
+        {theme.id === 'christmas' && (
+          <p style={{ margin: '6px 0 0', fontSize: '0.75rem', opacity: 0.8 }}>
+            Sleigh photo by Egorova Svetlana, <a href="https://commons.wikimedia.org/wiki/File:Lighted_Reindeers_Santa_Sleigh_Nestlenook_Farm_Jackson_New_Hampshire_White_Mountains.jpg" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>CC BY-SA 4.0</a> (cropped)
+          </p>
+        )}
         {theme.id === 'birthday' && (
           <p style={{ margin: '6px 0 0', fontSize: '0.75rem', opacity: 0.8 }}>
             Marble photo: <a href="https://commons.wikimedia.org/wiki/File:Calacatta_Gold_QUADRA.jpg" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>Calacatta Gold</a> by Irvanderss,{' '}

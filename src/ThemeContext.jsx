@@ -18,9 +18,9 @@ export const BloomLogo = ({ size = 30 }) => (
   </svg>
 );
 
-// A real photo of a lit tree, cropped square.
+// A real photo of a lit-up sleigh and reindeer, cropped square.
 export const TreeLogo = ({ size = 30 }) => (
-  <img src="/tree-logo.jpg" alt="" width={size} height={size} style={{ borderRadius: '9px', objectFit: 'cover', display: 'block' }} />
+  <img src="/sleigh-logo.jpg" alt="" width={size} height={size} style={{ borderRadius: '9px', objectFit: 'cover', display: 'block' }} />
 );
 
 const logoSvgString = (kind) => {
@@ -64,7 +64,7 @@ export const THEMES = {
     id: 'birthday',
     name: 'Classic',
     emoji: '',
-    blurb: 'Marble and pink',
+    blurb: 'Marble',
     Logo: BloomLogo,
     favicon: `data:image/svg+xml,${logoSvgString('birthday')}`,
     pageTitle: 'GiftBloom | Wishlists made easy',
