@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createApi } from '../../netlify/lib/api.mjs';
-import { parseProductPage, cleanProductUrl, shortenTitle, assertPublicUrl, amazonImageOf, imageWorks } from '../../netlify/lib/preview.mjs';
+import { parseProductPage, cleanProductUrl, shortenTitle, assertPublicUrl, amazonImageOf, imageWorks, fetchProduct } from '../../netlify/lib/preview.mjs';
 import { createMemoryStore } from './memory-store.mjs';
 
 let passed = 0;
@@ -668,6 +668,16 @@ await test('Secret Santa: a member can leave before the draw', async () => {
 });
 
 console.log('catalog from wishlists and real photos');
+await test('a Shopify store that blocks its page still works through its product JSON', async () => {
+  const pub = async () => [{ address: '93.184.216.34' }];
+  const fake = async (url) => {
+    if (url.endsWith('/products/zeus.json')) return new Response(JSON.stringify({ product: { title: 'Zeus Extrait de Parfum', image: { src: 'https://cdn.example.com/zeus.jpg' }, variants: [{ price: '155.00' }, { price: '240.00' }] } }), { headers: { 'content-type': 'application/json' } });
+    if (url.endsWith('/zeus.jpg')) return new Response('x', { headers: { 'content-type': 'image/jpeg', 'content-length': '50000' } });
+    return new Response('blocked', { status: 403 });
+  };
+  const r = await fetchProduct('https://shop.example.com/products/zeus', { fetchImpl: fake, lookup: pub });
+  assert.deepEqual([r.title, r.price, r.image, r.url], ['Zeus Extrait de Parfum', 155, 'https://cdn.example.com/zeus.jpg', 'https://shop.example.com/products/zeus']);
+});
 await test('amazonImageOf builds the fixed product-photo address from the ASIN', () => {
   assert.equal(amazonImageOf('https://www.amazon.com/dp/B0DBRGYTDB?th=1'), 'https://m.media-amazon.com/images/P/B0DBRGYTDB.01.LZZZZZZZ.jpg');
   assert.equal(amazonImageOf('https://example.com/dp/B0DBRGYTDB'), null);

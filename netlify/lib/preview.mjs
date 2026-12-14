@@ -223,9 +223,37 @@ async function fetchOnce(rawUrl, fetchImpl, lookup) {
   throw new Error('That link redirects too many times.');
 }
 
+// Shopify stores publish each product as JSON at /products/<name>.json: a second way to get name, photo and price.
+export async function shopifyProduct(rawUrl, fetchImpl = fetch, lookup) {
+  let u;
+  try { u = new URL(rawUrl); } catch { return null; }
+  const m = u.pathname.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?products\/([^/?#]+?)(?:\.json)?\/?$/i);
+  if (!m) return null;
+  const jsonUrl = `${u.origin}/products/${m[1]}.json`;
+  try {
+    await assertPublicUrl(jsonUrl, lookup);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+    try {
+      const res = await fetchImpl(jsonUrl, { signal: ctrl.signal, headers: { 'user-agent': BROWSER_UA, accept: 'application/json' } });
+      if (!res.ok) return null;
+      const p = (await res.json())?.product;
+      if (!p?.title) return null;
+      const prices = (p.variants || []).map(v => toPrice(v.price)).filter(Boolean);
+      return { title: shortenTitle(p.title), image: p.image?.src || p.images?.[0]?.src || null, price: prices.length ? Math.min(...prices) : null, site: u.hostname.replace(/^www\./, ''), url: `${u.origin}/products/${m[1]}` };
+    } finally { clearTimeout(timer); }
+  } catch { return null; }
+}
+
 // Reads the page, checks the photo is a real picture, and falls back to Amazon's fixed product-photo address.
 export async function fetchProduct(rawUrl, { fetchImpl = fetch, lookup, verifyImages = true } = {}) {
-  const info = await fetchOnce(rawUrl, fetchImpl, lookup);
+  let info = null, err = null;
+  try { info = await fetchOnce(rawUrl, fetchImpl, lookup); } catch (e) { err = e; }
+  if (!info?.title || !info.image || !info.price) {
+    const alt = await shopifyProduct(info?.url || rawUrl, fetchImpl, lookup);
+    if (alt) info = { ...(info || {}), ...Object.fromEntries(Object.entries(alt).filter(([k, v]) => v && (k === 'url' || !info?.[k]))) };
+  }
+  if (!info) throw err || new Error('Could not open that link.');
   const guess = amazonImageOf(info.url || rawUrl);
   let image = info.image;
   if (verifyImages) {
