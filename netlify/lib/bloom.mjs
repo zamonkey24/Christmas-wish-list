@@ -9,7 +9,7 @@ import { liteAnswer, MAX_PICKS } from './bloom-lite.mjs';
 
 export { parseIntent, ageFrom } from './bloom-lite.mjs';
 
-const DEFAULT_MODEL = 'claude-opus-5-5';
+const DEFAULT_MODEL = 'claude-haiku-5-5'; // cheap and fast; set BLOOM_MODEL in Netlify to use another model
 // Models that accept the server-side refusal fallback parameter.
 const FALLBACK_OK = new Set(['claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5', 'claude-fable-5-1']);
 const MAX_STEPS = 6;            // rounds of tool use before Bloom must answer

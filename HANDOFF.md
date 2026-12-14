@@ -52,6 +52,7 @@ Live site: https://giftbloom.netlify.app (Netlify, auto-deploys from GitHub zamo
 - Tests: 76 server tests, browser e2e (age chips, 3D printers, ~ prices, Bloom age) passing.
 
 ## Phase: conversational Bloom with web search (2026-12-07)
+- Default model is now claude-haiku-5-5 (cost); BLOOM_MODEL overrides.
 - Bloom replies in plain text (no more JSON output) and shows cards through a `show_cards` tool. It has Anthropic web search (max 3 per message; web cards only for URLs a search returned). Deadline 45s (Netlify's sync limit is 60s). A 400 from the API drops the fallback option, then web search, and retries (for Netlify AI Gateway, which strips beta headers).
 - `GET /api/config` returns `aiEnabled` (false = built-in matcher only; needs ANTHROPIC_API_KEY or Netlify AI Gateway). AI usage costs money / Netlify credits.
 - Links pasted in chat now reach the shared catalog reliably (writes are awaited). The chat input sits above Netlify's free-plan badge.

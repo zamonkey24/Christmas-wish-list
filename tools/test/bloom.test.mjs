@@ -141,8 +141,8 @@ await test('searches several times, then answers with real, validated picks (and
   assert.equal(r.mode, 'claude'); assert.equal(r.picks.length, 2); assert.ok(r.picks.every(p => p.price <= 300 && p.source === 'catalog' && p.why));
   assert.deepEqual(r.followUps, ['Show cheaper options', 'More for gamers']); assert.equal(client.calls.length, 3); assert.equal(r.reply, 'Great options for a maker.');
   const c0 = client.calls[0].params;
-  assert.equal(c0.model, 'claude-opus-5-5'); assert.equal(c0.output_config.effort, 'low'); assert.ok(!c0.output_config.format);
-  assert.equal(c0.fallbacks, 'default'); assert.deepEqual(c0.betas, ['server-side-fallback-2026-07-01']);
+  assert.equal(c0.model, 'claude-haiku-5-5'); assert.equal(c0.output_config.effort, 'low'); assert.ok(!c0.output_config.format);
+  assert.ok(!('fallbacks' in c0) && !('betas' in c0));
   assert.deepEqual(c0.tools.map(t => t.name), ['search_catalog', 'get_my_wishlist', 'list_shared_wishlists', 'get_shared_wishlist', 'show_cards', 'web_search']);
   assert.ok(!('temperature' in c0) && !('thinking' in c0) && !('tool_choice' in c0));
   const c1 = client.calls[1].params; const asst = c1.messages.find(m => m.role === 'assistant');
@@ -211,8 +211,8 @@ await test('errors, refusals and nonsense from the AI all fall back to the built
 });
 await test('another model: no fallback parameter, effort is configurable', async () => {
   const client = makeClient(() => final({ reply: 'ok', picks: [], followUps: [] }));
-  await bloomWith(client, { model: 'claude-haiku-5-5', effort: 'medium' }).answer({ messages: u('hi') }, { id: 'u1' });
-  const p = client.calls[0].params; assert.equal(p.model, 'claude-haiku-5-5'); assert.ok(!('fallbacks' in p) && !('betas' in p)); assert.equal(p.output_config.effort, 'medium');
+  await bloomWith(client, { model: 'claude-opus-5-5', effort: 'medium' }).answer({ messages: u('hi') }, { id: 'u1' });
+  const p = client.calls[0].params; assert.equal(p.model, 'claude-opus-5-5'); assert.equal(p.fallbacks, 'default'); assert.equal(p.output_config.effort, 'medium');
 });
 
 await test('plain chat: a normal reply with paragraphs, no cards, and earlier turns are remembered', async () => {
@@ -234,7 +234,7 @@ await test('web cards: only pages a search really returned, with the reply writt
 await test('a gateway that rejects newer options still gets an AI answer', async () => {
   const bad = () => { throw Object.assign(new Error('unknown field'), { status: 400 }); };
   const client = makeClient((params) => (params.fallbacks || params.tools.some(t => t.name === 'web_search') ? bad() : say('Hi there!')));
-  const r = await bloomWith(client).answer({ messages: u('hello') }, { id: 'u1' });
+  const r = await bloomWith(client, { model: 'claude-opus-5-5' }).answer({ messages: u('hello') }, { id: 'u1' });
   assert.equal(r.mode, 'claude'); assert.equal(r.reply, 'Hi there!'); assert.equal(client.calls.length, 3);
 });
 
