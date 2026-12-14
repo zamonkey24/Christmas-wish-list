@@ -194,7 +194,6 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
   // photo and price, then swaps the real link, photo and price in everywhere that gift appears.
   const isSearchUrl = (u) => { try { const x = new URL(u); return /^\/(s|search)(\/|$)/i.test(x.pathname) || (x.pathname.length < 4 && /[?&](k|q|query|search)=/i.test(x.search)); } catch { return true; } };
   const needsLink = (it) => it && !it.deletedAt && (!it.url || isSearchUrl(it.url));
-  const LINK_MISS_DAYS = 7;
   async function findLink(title) {
     const res = await bloomClient.messages.create({
       model: env.BLOOM_MODEL || 'claude-haiku-5-5', max_tokens: 600,
@@ -217,7 +216,7 @@ export function createApi({ store, legacyStore = null, fetchProductImpl = fetchP
   }
   async function linkQueue(links) {
     const titles = new Map(); // normalized title -> a title to search for
-    const want = (t) => { const k = normTitle(t); const e = links[k]; if (k && !titles.has(k) && !(e && (e.url || (e.miss && now() - e.at < LINK_MISS_DAYS * 86400000)))) titles.set(k, t); };
+    const want = (t) => { const k = normTitle(t); const e = links[k]; if (k && !titles.has(k) && !(e && (e.url || e.miss))) titles.set(k, t); };
     const { blobs } = await store.list({ prefix: 'lists/' });
     for (const { key } of blobs) { const l = await getJSON(key); (l?.items || []).forEach(it => { if (needsLink(it)) want(it.title); }); }
     const upgrades = (await getJSON('catalog/upgrades')) || {};
